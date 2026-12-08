@@ -3,7 +3,7 @@
 **Online Business Permit and Licensing System**
 University of Cabuyao, College of Computing Studies, CSP113 Software Engineering 1
 
-PermitKo lets business owners apply for new business permits and renewals online, upload requirements, view computed fees and track their application status. BPLO staff and reviewing offices (Zoning, Fire, Sanitary/Health, Barangay) evaluate applications, staff record payments, and the system generates the receipt and a printable permit with a reference number.
+PermitKo lets business owners apply for new business permits and renewals online, upload requirements, view computed fees and track their application status. BPLO admins and reviewing offices (Zoning, Fire, Sanitary/Health, Barangay) evaluate applications, BPLO admins record payments and manage the system settings, and the system generates the receipt and a printable permit with a reference number.
 
 ## Modules
 
@@ -14,14 +14,15 @@ PermitKo lets business owners apply for new business permits and renewals online
 | Processing and Tracking | Routing, evaluation, approval or return with remarks, status, notifications |
 | Assessment and Payment | Fee and tax computation, payment recording, receipt, permit generation |
 | Reporting | Applications by status, businesses by type and barangay, collections, processing time |
-| Administration | Users, requirements, fee rates, reviewing offices, audit log |
+| Administration | Users, requirements, fee rates, reviewing offices, audit log (used by the BPLO Admin) |
 
 ## Users
 
+PermitKo has three kinds of users. BPLO staff and the administrator are one role, the BPLO Admin.
+
 - **Business Owner**: applies for permits and renewals, uploads documents, tracks status, downloads the permit
-- **BPLO Staff / Evaluator**: verifies documents, forwards to offices, approves or returns, records payments, releases permits
+- **BPLO Admin**: BPLO staff who process applications and also run the system. They verify documents, forward applications to the reviewing offices, approve or return them, record payments and release permits. They also manage user accounts, required documents, fee and tax rates, reviewing offices and the audit log
 - **Reviewing Office Staff**: records evaluation and inspection results
-- **Administrator**: manages users, requirements, fee rates and offices
 
 ## Project management
 
