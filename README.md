@@ -25,8 +25,9 @@ PermitKo lets business owners apply for new business permits and renewals online
 
 ## Project management
 
-- **Sprint plan:** [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md). Five 4-day sprints from December 7 to December 26, 2026.
+- **Sprint plan:** [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md). Five 2-day sprints from December 9 to December 18, 2026.
 - **Sprints:** each sprint is a milestone under [Milestones](../../milestones).
+- **Labels:** type (`backend`, `frontend`, `database`, `docs`, `testing`) plus one MoSCoW priority (`priority: M`, `priority: S`, `priority: C`). See the sprint plan for the full list.
 - **Kanban board:** the PermitKo project under this repository's Projects tab (Todo, In Progress, Done).
 
 ## Status lifecycle
