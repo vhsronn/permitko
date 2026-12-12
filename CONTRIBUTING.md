@@ -8,10 +8,11 @@ Each issue has a key `PK-NN`, where NN is the issue number with two digits (issu
 
 | Item | Format | Example |
 |---|---|---|
-| Task issue | `PK-NN: Title (UC-XX)` | `PK-09: New business permit application form (UC-04)` |
-| Task without a use case | `PK-NN: Title` | `PK-03: Design the database schema from the class diagram` |
+| Task issue | `PK-NN: Short title` | `PK-09: New business permit application form` |
 | Bug issue | `Bug: short description` | `Bug: renewal form loses the barangay` |
 | Milestone | `Sprint N` | `Sprint 2` |
+
+Write the issue title as a short noun phrase in sentence case, naming what gets built, for example `PK-31: Audit log viewer` or `PK-06: Login, logout, and role-based access`. Put the use case and requirement numbers in the issue description under **References**, not in the title.
 
 ## Branches
 

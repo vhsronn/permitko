@@ -14,60 +14,60 @@ Five sprints of 2 days each, starting December 9, 2026 and ending December 18, 2
 
 Dec 09 to Dec 10, 2026
 
-- [ ] PK-01: Set up repository structure, branching rules and README
-- [ ] PK-02: Choose the tech stack and set up the development environment
-- [ ] PK-03: Design the database schema from the class diagram
-- [ ] PK-04: Create database migrations and seed data
-- [ ] PK-05: Register account with email verification (UC-01)
-- [ ] PK-06: Log in / Log out with role-based access (UC-02)
-- [ ] PK-07: Create UI wireframes for the main pages
+- [ ] PK-01: Repository, branches, and README
+- [ ] PK-02: Tech stack and development environment setup
+- [ ] PK-03: Database schema from the class diagram
+- [ ] PK-04: Database migrations and seed data
+- [ ] PK-05: Account registration with email verification
+- [ ] PK-06: Login, logout, and role-based access
+- [ ] PK-07: Wireframes for core screens
 
 ## Sprint 2: Business profiles and online application
 
 Dec 11 to Dec 12, 2026
 
-- [ ] PK-08: Manage business profile (UC-03)
-- [ ] PK-09: New business permit application form (UC-04)
-- [ ] PK-10: Permit renewal prefilled from the previous permit (UC-05)
-- [ ] PK-11: Requirements checklist by application type and business type (UC-07)
-- [ ] PK-12: Upload requirement documents (UC-06)
-- [ ] PK-13: Save draft, submit and generate the application number
+- [ ] PK-08: Business profile management
+- [ ] PK-09: New business permit application form
+- [ ] PK-10: Permit renewal prefilled from the previous permit
+- [ ] PK-11: Requirements checklist by application and business type
+- [ ] PK-12: Requirement document upload
+- [ ] PK-13: Draft saving, submission, and application number
 
 ## Sprint 3: Processing, review and tracking
 
 Dec 13 to Dec 14, 2026
 
-- [ ] PK-14: Review submitted applications and verify documents (UC-13, UC-14)
-- [ ] PK-15: Forward applications to reviewing offices (UC-15)
-- [ ] PK-16: Reviewing office evaluation results (UC-23 to UC-25)
-- [ ] PK-17: Approve or return applications with remarks (UC-16, UC-17)
-- [ ] PK-18: Resubmit a returned application (UC-10)
-- [ ] PK-19: Track application status and status history (UC-09)
-- [ ] PK-20: In-app and email notifications (UC-11)
+- [ ] PK-14: Application review and document verification
+- [ ] PK-15: Forwarding to reviewing offices
+- [ ] PK-16: Reviewing office evaluation results
+- [ ] PK-17: Approval and return with remarks
+- [ ] PK-18: Resubmission of returned applications
+- [ ] PK-19: Application status tracking and history
+- [ ] PK-20: In-app and email notifications
 
 ## Sprint 4: Assessment, payment and permit release
 
 Dec 15 to Dec 16, 2026
 
-- [ ] PK-21: Compute fees and taxes from the configured fee rates
-- [ ] PK-22: View assessed fees (UC-08)
-- [ ] PK-23: Record payment with amount validation (UC-18)
-- [ ] PK-24: Generate receipt (UC-19)
-- [ ] PK-25: Generate and release the permit (UC-20)
-- [ ] PK-26: View and print the receipt and permit (UC-12)
+- [ ] PK-21: Fee and tax computation from fee rates
+- [ ] PK-22: Assessed fees view
+- [ ] PK-23: Payment recording with amount validation
+- [ ] PK-24: Receipt generation
+- [ ] PK-25: Permit generation and release
+- [ ] PK-26: Receipt and permit view and print
 
 ## Sprint 5: Administration, reports, testing and release
 
 Dec 17 to Dec 18, 2026
 
-- [ ] PK-27: Manage user accounts and roles (UC-26)
-- [ ] PK-28: Manage required documents (UC-27)
-- [ ] PK-29: Configure fee and tax rates (UC-28)
-- [ ] PK-30: Manage reviewing offices (UC-29)
-- [ ] PK-31: Audit log (UC-30)
-- [ ] PK-32: Reports with date filters and PDF export (UC-22, UC-31)
+- [ ] PK-27: User account and role management
+- [ ] PK-28: Required documents management
+- [ ] PK-29: Fee and tax rate settings
+- [ ] PK-30: Reviewing office management
+- [ ] PK-31: Audit log viewer
+- [ ] PK-32: Reports with date filters and PDF export
 - [ ] PK-33: System testing and bug fixes
-- [ ] PK-34: Deploy the system and finish the documentation
+- [ ] PK-34: Deployment and final documentation
 
 ## Labels
 

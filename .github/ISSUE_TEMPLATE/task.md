@@ -1,7 +1,7 @@
 ---
 name: Task
 about: A sprint task
-title: "PK-XX: Title (UC-XX)"
+title: "PK-XX: Short title"
 labels: ""
 ---
 
