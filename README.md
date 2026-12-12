@@ -26,8 +26,9 @@ PermitKo has three kinds of users. BPLO staff and the administrator are one role
 
 ## Project management
 
-- **Sprint plan:** [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md). Five 2-day sprints from December 9 to December 18, 2026.
-- **Sprints:** each sprint is a milestone under [Milestones](../../milestones).
+- **Naming rules:** issues are titled `PK-NN: Title`, branches are `feature/…`, `fix/…` or `docs/…`, and commits start with `feat:`, `fix:`, `docs:`, `refactor:`, `test:` or `chore:` and end with `(PK-NN)`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Sprint plan:** [docs/sprint-plan.md](docs/sprint-plan.md). Five 2-day sprints from December 9 to December 18, 2026.
+- **Sprints:** each sprint is a milestone named `Sprint N` under [Milestones](../../milestones).
 - **Labels:** type (`backend`, `frontend`, `database`, `docs`, `testing`) plus one MoSCoW priority (`priority: M`, `priority: S`, `priority: C`). See the sprint plan for the full list.
 - **Kanban board:** the PermitKo project under this repository's Projects tab (Todo, In Progress, Done).
 
