@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* PermitKo design tokens. Same names and values as the "PermitKo colors"
+   variables in Figma (Light and Dark modes). */
+:root {
+  color-scheme: light;
+  --canvas: #eef0ea;
+  --surface: #fafbf7;
+  --sidebar: #e9ece4;
+  --faint: #e7eae3;
+  --line: #d3d8cf;
+  --line-strong: #c9cfc6;
+  --line-field: #c3cac0;
+  --line-control: #bfc7bc;
+  --muted: #7b867e;
+  --ink: #17231c;
+  --ink-soft: #56625a;
+  --ink-nav: #45524a;
+  --accent: #1f4d3a;
+  --on-accent: #fafbf7;
+  --accent-soft: #dce5db;
+  --intro: #1c3a2c;
+  --ok: #2c5e45;
+  --ok-bg: #e4ece5;
+  --warn: #7d5a12;
+  --warn-bg: #f4ecd6;
+  --bad: #8e2a22;
+  --bad-bg: #f2e1dc;
+  --info: #34506e;
+  --info-bg: #e3e8ee;
+  --logo-doc: #244e3a;
+  --logo-fold: #a8c1b2;
+  --logo-lines: #f7f9f5;
+  --logo-swoosh: #4c6a94;
+  --logo-ko: #244e3a;
+}
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0e1511;
+  --surface: #151e19;
+  --sidebar: #111a15;
+  --faint: #1c2721;
+  --line: #25312a;
+  --line-strong: #2d3a32;
+  --line-field: #34423a;
+  --line-control: #3b4a41;
+  --muted: #66766b;
+  --ink: #e4eae3;
+  --ink-soft: #9daaa1;
+  --ink-nav: #b6c1b9;
+  --accent: #86c3a0;
+  --on-accent: #0e1511;
+  --accent-soft: #1d3227;
+  --intro: #132a1f;
+  --ok: #8cc5a3;
+  --ok-bg: #17291f;
+  --warn: #ddb56b;
+  --warn-bg: #2a2416;
+  --bad: #e8968a;
+  --bad-bg: #321d1a;
+  --info: #9fb7d4;
+  --info-bg: #1a2430;
+  --logo-doc: #4e8e6b;
+  --logo-fold: #8db8a0;
+  --logo-lines: #eef3ee;
+  --logo-swoosh: #8fa9cf;
+  --logo-ko: #86c3a0;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sidebar: var(--sidebar);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-field: var(--line-field);
+  --color-line-control: var(--line-control);
+  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-nav: var(--ink-nav);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-intro: var(--intro);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-ui: 4px;
+}
+
+html {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+input, textarea, select { caret-color: var(--accent); }
+
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

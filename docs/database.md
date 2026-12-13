@@ -1,0 +1,79 @@
+# Database
+
+The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Class Diagram, and the business rules are enforced in the database itself, so every screen and every API call follows them.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `supabase/migrations/0001_schema.sql` | Tables, status values and indexes |
+| `supabase/migrations/0002_functions_and_triggers.sql` | Business rules: status order, required documents, application numbers, status history, notifications, audit log |
+| `supabase/migrations/0003_row_level_security.sql` | Who can see and change each table |
+| `supabase/migrations/0004_document_storage.sql` | The private `documents` bucket for uploaded requirements |
+| `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
+
+Never edit a migration that has already been applied. Add a new numbered file instead.
+
+## Apply it to a Supabase project
+
+**Option A, Supabase CLI**
+
+```
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+Then run `supabase/seed.sql` in the SQL editor.
+
+**Option B, SQL editor**
+
+In the Supabase dashboard, open **SQL Editor** and run the four migration files in order (0001 to 0004), then `supabase/seed.sql`.
+
+## Roles
+
+| Role | How someone gets it |
+|---|---|
+| `business_owner` | Every new sign-up |
+| `bplo_admin` | Given by another BPLO admin, or in the SQL editor for the first one |
+| `office_staff` | Given by a BPLO admin, together with the office they belong to |
+
+A sign-up can never choose its own role. To make the first BPLO admin, sign up normally, then run this in the SQL editor:
+
+```sql
+update public.profiles set role = 'bplo_admin'
+where id = (select id from auth.users where email = 'admin@example.com');
+```
+
+To make someone reviewing office staff:
+
+```sql
+update public.profiles
+set role = 'office_staff',
+    office_id = (select id from public.reviewing_offices where office_name = 'Fire (BFP)')
+where id = (select id from auth.users where email = 'inspector@example.com');
+```
+
+## Rules the database enforces
+
+- An application always starts as a draft and moves only in this order: draft, submitted, under document review, for office review, approved, for payment, paid, released. It can be returned from either review step, and a returned application can be resubmitted.
+- Only the applicant submits or resubmits. Every other step is done by a BPLO admin.
+- An application cannot be submitted until every required document for its type (new or renewal) and business type is uploaded.
+- The application number (`BPLO-2026-00001`) is created on the first submit and kept on resubmit.
+- Returning an application needs remarks for the owner.
+- Every status change is written to the status history and sends the owner a notification.
+- Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.
+- Changes to fees, requirements, offices, payments, permits and user roles are written to the audit log.
+
+## Who sees what
+
+| Data | Business owner | Reviewing office staff | BPLO admin |
+|---|---|---|---|
+| Own profile, businesses, applications, documents, fees, payments, permits | Yes | | All |
+| Applications assigned to their office | | Yes | All |
+| Offices, requirements, fee rates | Read | Read | Read and change |
+| Audit log | | | Read |
+
+## Testing
+
+The rules were tested on PostgreSQL 16 with a full application lifecycle: sign-up, submit, review, forward, office result, return, resubmit. The test also tried to break every rule above: self-promotion, submitting without documents, skipping steps, returning without remarks, reading another owner's data, and forging application numbers and document approvals.

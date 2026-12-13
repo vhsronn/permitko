@@ -5,6 +5,36 @@ University of Cabuyao, College of Computing Studies, CSP113 Software Engineering
 
 PermitKo lets business owners apply for new business permits and renewals online, upload requirements, view computed fees and track their application status. BPLO admins and reviewing offices (Zoning, Fire, Sanitary/Health, Barangay) evaluate applications, BPLO admins record payments and manage the system settings, and the system generates the receipt and a printable permit with a reference number.
 
+## Tech stack
+
+- **Next.js 16** (App Router, TypeScript, Tailwind CSS) for the web app
+- **Supabase** for the PostgreSQL database, login, roles and document storage
+- **Vercel** for hosting
+
+## Getting started
+
+1. Install Node.js 22 or later.
+2. Install the packages:
+
+   ```
+   npm install
+   ```
+
+3. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key (Supabase dashboard > Project Settings > API). Never commit `.env.local`.
+4. Start the app and open http://localhost:3000:
+
+   ```
+   npm run dev
+   ```
+
+Before you open a pull request, run the same checks as CI:
+
+```
+npm run lint
+npm run typecheck
+npm run build
+```
+
 ## Modules
 
 | Module | Purpose |
