@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { StatusChip } from "@/components/ui/status-chip";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../_components/page-heading";
+import { PageLoading } from "../_components/page-loading";
 
 export const metadata: Metadata = { title: "Application queue" };
 
@@ -13,7 +15,7 @@ const COUNTED = [
   ["for_payment", "For payment"],
 ] as const;
 
-export default async function AdminHome() {
+async function AdminHomeContent() {
   const supabase = await createClient();
   const { data: apps } = await supabase
     .from("applications")
@@ -66,5 +68,13 @@ export default async function AdminHome() {
         </div>
       )}
     </>
+  );
+}
+
+export default function AdminHome() {
+  return (
+    <Suspense fallback={<PageLoading title="Applications to process" />}>
+      <AdminHomeContent />
+    </Suspense>
   );
 }
