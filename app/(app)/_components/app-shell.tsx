@@ -9,7 +9,7 @@ import { Nav, type NavGroup } from "./nav";
 const NAV: Record<Role, NavGroup[]> = {
   business_owner: [{ items: [
     { label: "Dashboard", href: "/owner" },
-    { label: "My businesses" }, { label: "Applications" }, { label: "Payments" }, { label: "Permits" },
+    { label: "My businesses", href: "/owner/businesses" }, { label: "Applications" }, { label: "Payments" }, { label: "Permits" },
   ] }],
   bplo_admin: [
     { items: [
