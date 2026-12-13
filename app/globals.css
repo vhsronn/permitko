@@ -36,7 +36,8 @@
 }
 
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
   color-scheme: dark;
   --canvas: #0e1511;
   --surface: #151e19;

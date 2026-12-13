@@ -21,7 +21,9 @@ PermitKo lets business owners apply for new business permits and renewals online
    ```
 
 3. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key (Supabase dashboard > Project Settings > API). Never commit `.env.local`.
-4. Start the app and open http://localhost:3000:
+4. Set up the database: follow [docs/database.md](docs/database.md) to run the migrations and seed data, and to make your first BPLO admin.
+5. In the Supabase dashboard, open **Authentication > URL Configuration**. Set **Site URL** to `http://localhost:3000` (your Vercel address once deployed) and add `http://localhost:3000/auth/confirm` to **Redirect URLs**, so the email confirmation link opens PermitKo.
+6. Start the app and open http://localhost:3000:
 
    ```
    npm run dev
