@@ -1,0 +1,42 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export type NavItem = { label: string; href?: string };
+export type NavGroup = { title?: string; items: NavItem[] };
+
+// Pages without an href are planned for a later sprint and shown as not yet available.
+export function Nav({ groups }: { groups: NavGroup[] }) {
+  const path = usePathname();
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-5">
+      {groups.map((g, i) => (
+        <div key={i} className="flex flex-col gap-0.5">
+          {g.title ? <p className="px-3 pb-1 text-[12px] font-medium text-ink-soft">{g.title}</p> : null}
+          {g.items.map((item) => {
+            if (!item.href) {
+              return (
+                <span key={item.label} aria-disabled="true" title="Coming in a later sprint" className="flex items-center justify-between rounded-[var(--radius-ui)] px-3 py-2 text-[14px] text-muted">
+                  {item.label}
+                  <span className="text-[11px]">Soon</span>
+                </span>
+              );
+            }
+            const active = path === item.href;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-[var(--radius-ui)] px-3 py-2 text-[14px] no-underline transition-colors duration-150 ${active ? "bg-accent-soft font-semibold text-accent" : "text-ink-nav hover:bg-faint hover:text-ink"}`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}

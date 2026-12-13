@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import { StatusChip } from "@/components/ui/status-chip";
+import { formatDate } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { PageHeading } from "../_components/page-heading";
+
+export const metadata: Metadata = { title: "Application queue" };
+
+const COUNTED = [
+  ["submitted", "Waiting for document check"],
+  ["for_office_review", "With reviewing offices"],
+  ["returned", "Returned to owner"],
+  ["for_payment", "For payment"],
+] as const;
+
+export default async function AdminHome() {
+  const supabase = await createClient();
+  const { data: apps } = await supabase
+    .from("applications")
+    .select("id, application_no, application_type, status, submitted_at, businesses(business_name, barangay), profiles!applications_applicant_id_fkey(full_name)")
+    .neq("status", "draft")
+    .order("submitted_at", { ascending: true });
+  const rows = apps ?? [];
+  const count = (s: string) => rows.filter((a) => a.status === s).length;
+  const queue = rows.filter((a) => a.status === "submitted" || a.status === "under_document_review");
+
+  return (
+    <>
+      <PageHeading title="Applications to process" subtitle="Oldest first. Open an application to check its documents." />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {COUNTED.map(([s, label]) => (
+          <div key={s} className="flex flex-col gap-1 rounded-[var(--radius-ui)] border border-line bg-surface p-4">
+            <p className="text-[13px] text-ink-soft">{label}</p>
+            <p className="tabular font-display text-[30px] font-medium leading-none">{count(s)}</p>
+          </div>
+        ))}
+      </div>
+      {queue.length > 0 ? (
+        <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface">
+          <table className="w-full text-left text-[14px]">
+            <thead className="border-b border-line-strong text-[12px] text-ink-soft">
+              <tr><th className="px-4 py-2.5 font-medium">Application no.</th><th className="px-4 py-2.5 font-medium">Business</th><th className="px-4 py-2.5 font-medium">Owner</th><th className="px-4 py-2.5 font-medium">Type</th><th className="px-4 py-2.5 font-medium">Submitted</th><th className="px-4 py-2.5 font-medium">Status</th></tr>
+            </thead>
+            <tbody>
+              {queue.map((a) => {
+                const b = a.businesses as unknown as { business_name: string; barangay: string } | null;
+                const o = a.profiles as unknown as { full_name: string | null } | null;
+                return (
+                  <tr key={a.id} className="border-t border-line first:border-t-0">
+                    <td className="tabular px-4 py-3 font-semibold">{a.application_no}</td>
+                    <td className="px-4 py-3"><span className="font-semibold">{b?.business_name}</span><br /><span className="text-[12px] text-ink-soft">Brgy. {b?.barangay}</span></td>
+                    <td className="px-4 py-3">{o?.full_name}</td>
+                    <td className="px-4 py-3">{a.application_type === "new" ? "New" : "Renewal"}</td>
+                    <td className="px-4 py-3">{formatDate(a.submitted_at)}</td>
+                    <td className="px-4 py-3"><StatusChip status={a.status} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="rounded-[var(--radius-ui)] border border-line bg-surface px-6 py-10">
+          <p className="font-display text-[19px] font-semibold">The queue is empty</p>
+          <p className="mt-1 text-[14px] text-ink-soft">Submitted applications will appear here, oldest first.</p>
+        </div>
+      )}
+    </>
+  );
+}

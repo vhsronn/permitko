@@ -5,8 +5,10 @@ import { supabaseEnv } from "@/lib/env";
 // Supabase client for Server Components, Server Actions and Route Handlers.
 // Create a new one for every request; never share it between requests.
 export async function createClient() {
-  const { url, key } = supabaseEnv();
+  // Read cookies first: it marks the page as per-request, so the build never
+  // pre-renders a page that needs the signed-in user.
   const cookieStore = await cookies();
+  const { url, key } = supabaseEnv();
   return createServerClient(url, key, {
     cookies: {
       getAll() {
