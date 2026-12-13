@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../_components/page-heading";
+import { PageLoading } from "../_components/page-loading";
 
 export const metadata: Metadata = { title: "Assigned inspections" };
 
-export default async function OfficeHome() {
+async function OfficeHomeContent() {
   const profile = (await getCurrentProfile())!;
   const supabase = await createClient();
   const { data: reviews } = await supabase
@@ -49,5 +51,13 @@ export default async function OfficeHome() {
         </div>
       )}
     </>
+  );
+}
+
+export default function OfficeHome() {
+  return (
+    <Suspense fallback={<PageLoading title="Assigned inspections" />}>
+      <OfficeHomeContent />
+    </Suspense>
   );
 }

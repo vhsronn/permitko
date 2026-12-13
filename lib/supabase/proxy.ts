@@ -6,7 +6,7 @@ import { isSupabaseConfigured, supabaseEnv } from "@/lib/env";
 // response to send, plus the signed-in user's id (or null).
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!isSupabaseConfigured()) return { response, userId: null as string | null };
+  if (!isSupabaseConfigured()) return { response, userId: null as string | null, supabase: null };
 
   const { url, key } = supabaseEnv();
   const supabase = createServerClient(url, key, {
@@ -26,5 +26,5 @@ export async function updateSession(request: NextRequest) {
   // getClaims() verifies the token; do not run code between creating the client and this call.
   const { data } = await supabase.auth.getClaims();
   const userId = (data?.claims?.sub as string | undefined) ?? null;
-  return { response, userId };
+  return { response, userId, supabase };
 }

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured, siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { ROLE_HOME, type Role } from "@/lib/types";
 import { safeNext, validateRegistration, validateSignIn, type FieldErrors } from "@/lib/validation";
 
 export type FormState = {
@@ -29,7 +30,7 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   if (!isSupabaseConfigured()) return { error: NOT_CONFIGURED, values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (error.code === "email_not_confirmed")
       return { error: "Confirm your email first. Open the link we sent when you registered.", values };
@@ -39,7 +40,10 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   }
 
   await supabase.rpc("log_event", { event: "login" });
-  redirect(safeNext(form.get("next")) ?? "/dashboard");
+  // Go straight to the page for this user's role, or back to where they were going.
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+  const home = profile ? ROLE_HOME[profile.role as Role] : "/dashboard";
+  redirect(safeNext(form.get("next")) ?? home);
 }
 
 export async function register(_prev: FormState, form: FormData): Promise<FormState> {

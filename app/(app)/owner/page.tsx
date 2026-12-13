@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { StatusChip } from "@/components/ui/status-chip";
 import { getCurrentProfile } from "@/lib/auth";
 import { formatDate, greeting } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../_components/page-heading";
+import { PageLoading } from "../_components/page-loading";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function OwnerHome() {
+async function OwnerHomeContent() {
   const profile = (await getCurrentProfile())!;
   const supabase = await createClient();
   const { data: apps } = await supabase
@@ -15,10 +17,11 @@ export default async function OwnerHome() {
     .select("id, application_no, application_type, status, submitted_at, businesses(business_name)")
     .order("created_at", { ascending: false });
   const firstName = profile.fullName.split(" ")[0] || "there";
+  const now = new Date();
 
   return (
     <>
-      <PageHeading title={`${greeting(new Date())}, ${firstName}`} subtitle="Your permit applications and their status." />
+      <PageHeading title={`${greeting(now)}, ${firstName}`} subtitle="Your permit applications and their status." />
       <section className="flex flex-col gap-3">
         <h2 className="text-[21px] font-semibold">Applications</h2>
         {apps && apps.length > 0 ? (
@@ -50,5 +53,13 @@ export default async function OwnerHome() {
         )}
       </section>
     </>
+  );
+}
+
+export default function OwnerHome() {
+  return (
+    <Suspense fallback={<PageLoading title="Dashboard" />}>
+      <OwnerHomeContent />
+    </Suspense>
   );
 }
