@@ -1,0 +1,65 @@
+const { chromium } = require('playwright');
+const { execSync } = require('child_process');
+const BASE = 'http://localhost:3000';
+const DB = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+const sql = q => execSync(`psql ${DB} -tA -c "${q.replace(/"/g, '\\"')}"`).toString().trim();
+const seen = async (loc) => { try { await loc.first().waitFor({ timeout: 8000 }); return true; } catch { return false; } };
+const log = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) process.exitCode = 1; };
+async function signIn(b, email) {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
+  await p.goto(BASE + '/login'); await p.fill('#email', email); await p.fill('#password', 'Permit2026');
+  await p.click('button[type=submit]'); await p.waitForURL(/\/(owner|admin|office)/);
+  return { ctx, p };
+}
+(async () => {
+  const b = await chromium.launch();
+  let { ctx, p } = await signIn(b, 'maria@example.com');
+  await p.getByRole('link', { name: 'My businesses' }).click(); await p.waitForURL('**/owner/businesses');
+  log(await seen(p.getByText('Add your first business')), 'empty list invites adding a business');
+  await p.getByRole('link', { name: 'Add a business' }).click(); await p.waitForURL('**/businesses/new');
+  await p.fill('#tin', '12345'); await p.selectOption('#business_type', 'Services'); await p.selectOption('#barangay', 'Pulo');
+  await p.getByRole('button', { name: 'Save business' }).click();
+  await p.locator('#business_name-error').waitFor();
+  log(await p.locator('#business_type').inputValue() === 'Services' && await p.locator('#barangay').inputValue() === 'Pulo', 'dropdown choices survive a validation error');
+  const errs = await p.locator('[id$="-error"]').allTextContents();
+  log(errs.length >= 3, `empty form shows field errors (${errs.length}): ${errs.join(' | ')}`);
+  await p.fill('#business_name', 'Santos Printing Services'); await p.fill('#trade_name', 'Santos Print Hub');
+  await p.selectOption('#business_type', 'Services'); await p.fill('#line_of_business', 'Printing and photocopying');
+  await p.fill('#tin', '123-456-789-000'); await p.fill('#dti_sec_number', 'DTI-4421789');
+  await p.fill('#address', 'Blk 4 Lot 12, Mabini St.'); await p.selectOption('#barangay', 'Banay-Banay');
+  await p.fill('#capital_investment', '350,000'); await p.fill('#number_of_employees', '3');
+  await p.getByRole('button', { name: 'Save business' }).click(); await p.waitForURL('**/owner/businesses?saved=1');
+  log(await seen(p.getByText('The business is saved.')), 'saving shows a confirmation');
+  log(await seen(p.getByText('Santos Printing Services')), 'the business appears in the list');
+  log(sql(`select capital_investment||' '||barangay from businesses where business_name='Santos Printing Services'`) === '350000.00 Banay-Banay', 'saved with capital 350,000 and the barangay');
+  await p.getByRole('link', { name: 'Edit' }).click(); await p.waitForURL(/businesses\/[0-9a-f-]{36}$/); await p.getByText('Edit the business profile.').waitFor();
+  const editUrl = p.url();
+  await p.fill('#number_of_employees', '4'); await p.getByRole('button', { name: 'Save business' }).click(); await p.waitForURL('**?saved=1'); await p.getByText('Owner details').waitFor();
+  log(sql(`select number_of_employees from businesses where business_name='Santos Printing Services'`) === '4', 'editing updates the business');
+  await p.fill('#full_name', 'Maria Santos'); await p.fill('#contact_number', '0917 123 4567'); await p.selectOption('#valid_id_type', 'PhilSys National ID'); await p.fill('#valid_id_number', '1234-5678-9012');
+  await p.getByRole('button', { name: 'Save my details' }).click(); await p.getByText('Your details are saved.').waitFor();
+  log(sql(`select contact_number||' '||valid_id_type from profiles where full_name='Maria Santos'`) === '09171234567 PhilSys National ID', 'owner details save (number cleaned to 09171234567)');
+  log(await p.locator('#valid_id_type').inputValue() === 'PhilSys National ID', 'the Valid ID dropdown keeps the saved choice after saving');
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'permitko-businesses.png'), fullPage: true });
+  // lock while under review
+  const bid = sql(`select id from businesses where business_name='Santos Printing Services'`);
+  const owner = sql(`select id from auth.users where email='maria@example.com'`);
+  sql(`insert into applications (id, business_id, applicant_id, application_type) values ('bbbbbbbb-0000-0000-0000-00000000000a','${bid}','${owner}','new')`);
+  sql(`insert into application_documents (application_id, requirement_id, file_name, file_path, file_type) select 'bbbbbbbb-0000-0000-0000-00000000000a', id, name || '.pdf', '${owner}/x/' || id || '.pdf', 'application/pdf' from requirements where 'new' = any(applies_to)`);
+  sql(`update applications set status='submitted' where id='bbbbbbbb-0000-0000-0000-00000000000a'`);
+  await p.goto(editUrl);
+  log(await seen(p.getByText('This business is locked while it is being reviewed.')), 'edit page is locked while an application is under review');
+  log(!(await p.getByRole('button', { name: 'Save business' }).count()), 'no save button while locked');
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'permitko-business-locked.png'), fullPage: true });
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'jose@example.com')); await ctx.close();
+  // a second owner cannot open Maria's business
+  execSync(`psql ${DB} -c "insert into auth.users (instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change) values ('00000000-0000-0000-0000-000000000000',gen_random_uuid(),'authenticated','authenticated','lito@example.com',crypt('Permit2026',gen_salt('bf')),now(),'{\\"full_name\\":\\"Lito Reyes\\"}',now(),now(),'','','','')" -q`);
+  ({ ctx, p } = await signIn(b, 'lito@example.com'));
+  await p.goto(editUrl);
+  log(await seen(p.getByText('This page is not available')), "another owner opening Maria's business gets the not-available page");
+  log(!(await p.getByText('Santos Printing Services').count()), "nothing of Maria's business is shown to another owner");
+  await p.goto(BASE + '/owner/businesses'); await p.getByText('Owner details').waitFor();
+  log(!(await p.getByText('Santos Printing Services').count()), "another owner's list does not show Maria's business");
+  await ctx.close(); await b.close();
+})().catch(e => { console.error('ERROR', e.message); process.exit(1); });
