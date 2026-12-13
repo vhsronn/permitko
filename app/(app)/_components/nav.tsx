@@ -23,7 +23,7 @@ export function Nav({ groups }: { groups: NavGroup[] }) {
                 </span>
               );
             }
-            const active = path === item.href;
+            const active = path === item.href || (item.href !== "/owner" && item.href !== "/admin" && item.href !== "/office" && path.startsWith(item.href + "/"));
             return (
               <Link
                 key={item.label}
