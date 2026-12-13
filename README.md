@@ -29,6 +29,18 @@ PermitKo lets business owners apply for new business permits and renewals online
    npm run dev
    ```
 
+### Run Supabase on your computer (optional)
+
+To develop without touching the shared Supabase project, run Supabase locally with Docker:
+
+```
+npx supabase start
+```
+
+This applies every migration and the seed data, and prints a local URL and publishable key: put them in `.env.local`. Confirmation emails go to a local inbox at http://127.0.0.1:54324 instead of real email. `npx supabase db reset` starts the local database over. `npx supabase stop` shuts it down.
+
+If your network blocks Supabase's image registry, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io` before `npx supabase start` to download the same images from Docker Hub.
+
 Before you open a pull request, run the same checks as CI:
 
 ```
