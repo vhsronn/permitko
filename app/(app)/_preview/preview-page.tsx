@@ -8,10 +8,6 @@ export const previewSlug = (label: string) => label.toLowerCase().replace(/[^a-z
 
 export const previewParams = (area: Area) => Object.keys(SCREENS[area]).map((screen) => ({ screen }));
 
-export function previewTitle(area: Area, screen: string) {
-  return SCREENS[area][screen]?.title ?? "Preview";
-}
-
 // Sidebar items that are not built yet link to their preview screen, and the
 // screens that are not sidebar pages are listed under "Previews".
 export function withPreviews(area: Area, groups: NavGroup[]): NavGroup[] {
