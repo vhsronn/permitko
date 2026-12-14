@@ -94,52 +94,9 @@ const owner: Record<string, Screen> = {
 };
 
 // ---------- Reviewing office ----------
+// Every reviewing office page is built (PK-16), so there are no previews.
 
-const office: Record<string, Screen> = {
-  "completed-inspections": {
-    title: "Completed inspections",
-    subtitle: "Inspections your office has already recorded.",
-    plannedFor: "Sprint 3 (PK-16)",
-    body: () => (
-      <DataTable
-        head={["Business", "Application no.", "Inspected on", "Result", "Remarks"]}
-        rows={[
-          [<Two key="b" main="Sala Hardware Supply" sub="Brgy. Sala" />, <span key="n" className="tabular whitespace-nowrap">BPLO-2026-00009</span>, "Dec 8, 2026", <Tag key="r" tone="ok">Approved</Tag>, "Two extinguishers, both serviced."],
-          [<Two key="b" main="Niugan Bakeshop" sub="Brgy. Niugan" />, <span key="n" className="tabular whitespace-nowrap">BPLO-2026-00004</span>, "Dec 3, 2026", <Tag key="r" tone="ok">Approved</Tag>, "Exit signs in place."],
-          [<Two key="b" main="Kusina ni Mang Ben" sub="Brgy. Pulo" />, <span key="n" className="tabular whitespace-nowrap">BPLO-2026-00014</span>, "Dec 11, 2026", <Tag key="r" tone="bad">Returned</Tag>, "No fire extinguisher in the kitchen. Re-inspect after one is installed."],
-        ]}
-      />
-    ),
-  },
-  "record-inspection": {
-    title: "Record inspection result",
-    subtitle: "BPLO-2026-00015 · Kusina ni Mang Ben",
-    plannedFor: "Sprint 3 (PK-16)",
-    body: () => (
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <Panel title="Business">
-          <KeyValues items={[
-            ["Business name", "Kusina ni Mang Ben"], ["Owner", "Benjamin Ramos"],
-            ["Business type", "Food"], ["Address", "Blk 4 Lot 12, Brgy. Pulo"],
-            ["Application", "New, submitted Dec 9, 2026"], ["Forwarded by BPLO", "Dec 10, 2026"],
-          ]} />
-        </Panel>
-        <Panel title="Inspection result">
-          <FakeForm>
-            <FakeInput label="Inspection date" type="date" value="2026-12-14" />
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className="pb-2 text-[13px] font-medium">Result</legend>
-              <FakeRadio name="result" label="Approved" note="The business meets this office's requirements." checked />
-              <FakeRadio name="result" label="Returned" note="The owner must fix something. Say what in the remarks." />
-            </fieldset>
-            <FakeTextarea label="Remarks" value="Kitchen has a serviced extinguisher and a clear exit." />
-            <div><FakeButton>Save result</FakeButton></div>
-          </FakeForm>
-        </Panel>
-      </div>
-    ),
-  },
-};
+const office: Record<string, Screen> = {};
 
 // ---------- BPLO admin ----------
 
@@ -393,5 +350,5 @@ export const SCREENS: Record<Area, Record<string, Screen>> = { owner, admin, off
 export const EXTRA: Record<Area, { label: string; slug: string }[]> = {
   owner: [],
   admin: [{ label: "Review an application", slug: "review-application" }],
-  office: [{ label: "Record an inspection", slug: "record-inspection" }],
+  office: [],
 };
