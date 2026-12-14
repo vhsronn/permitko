@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { StatusChip } from "@/components/ui/status-chip";
 import { formatDate } from "@/lib/format";
@@ -49,7 +50,7 @@ async function AdminHomeContent() {
                 const o = a.profiles as unknown as { full_name: string | null } | null;
                 return (
                   <tr key={a.id} className="border-t border-line first:border-t-0">
-                    <td className="tabular px-4 py-3 font-semibold">{a.application_no}</td>
+                    <td className="tabular px-4 py-3 font-semibold"><Link href={`/admin/applications/${a.id}`} className="text-accent">{a.application_no}</Link></td>
                     <td className="px-4 py-3"><span className="font-semibold">{b?.business_name}</span><br /><span className="text-[12px] text-ink-soft">Brgy. {b?.barangay}</span></td>
                     <td className="px-4 py-3">{o?.full_name}</td>
                     <td className="px-4 py-3">{a.application_type === "new" ? "New" : "Renewal"}</td>

@@ -1,0 +1,146 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Alert } from "@/components/ui/alert";
+import { StatusChip } from "@/components/ui/status-chip";
+import { getChecklist } from "@/lib/applications";
+import { formatDate } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { PageHeading } from "../../../_components/page-heading";
+import { PageLoading } from "../../../_components/page-loading";
+import { DocumentDecision } from "./document-decision";
+import { StartReview } from "./start-review";
+
+export const metadata: Metadata = { title: "Review application" };
+
+const docTone = { pending: "bg-info-bg text-info", accepted: "bg-ok-bg text-ok", rejected: "bg-bad-bg text-bad" } as const;
+const docLabel = { pending: "Waiting for check", accepted: "Accepted", rejected: "Rejected" } as const;
+const peso = (n: number | null) => (n === null ? "Not given" : `PHP ${Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`);
+
+type Business = {
+  business_name: string; trade_name: string | null; business_type: string; line_of_business: string | null;
+  address: string; barangay: string; tin: string | null; dti_sec_number: string | null;
+  capital_investment: number | null; gross_sales: number | null; number_of_employees: number | null;
+};
+type Owner = { full_name: string | null; contact_number: string | null; address: string | null; valid_id_type: string | null; valid_id_number: string | null };
+
+function Facts({ items }: { items: [string, string][] }) {
+  return (
+    <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-2">
+      {items.map(([k, v]) => (
+        <div key={k} className="flex flex-col gap-0.5">
+          <dt className="text-[12px] text-ink-soft">{k}</dt>
+          <dd className="font-medium">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+async function ReviewContent({ params }: { params: PageProps<"/admin/applications/[id]">["params"] }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: app } = await supabase
+    .from("applications")
+    .select("id, application_no, application_type, status, remarks, submitted_at, gross_sales_declared, businesses(business_name, trade_name, business_type, line_of_business, address, barangay, tin, dti_sec_number, capital_investment, gross_sales, number_of_employees), profiles!applications_applicant_id_fkey(full_name, contact_number, address, valid_id_type, valid_id_number)")
+    .eq("id", id).neq("status", "draft").maybeSingle();
+  if (!app) notFound();
+
+  const b = app.businesses as unknown as Business;
+  const owner = app.profiles as unknown as Owner;
+  const checklist = await getChecklist(supabase, { id: app.id, application_type: app.application_type, business_type: b.business_type });
+  const uploaded = checklist.filter((c) => c.document);
+  const accepted = uploaded.filter((c) => c.document!.status === "accepted").length;
+  const rejected = uploaded.filter((c) => c.document!.status === "rejected").length;
+  const checking = app.status === "under_document_review";
+  const signed = await Promise.all(
+    checklist.map(async (c) => c.document ? (await supabase.storage.from("documents").createSignedUrl(c.document.filePath, 600)).data?.signedUrl ?? null : null),
+  );
+
+  return (
+    <>
+      <Link href="/admin" className="text-[13px] font-semibold text-accent">← Application queue</Link>
+      <PageHeading
+        title={`Review ${app.application_no}`}
+        subtitle={`${b.business_name} · ${app.application_type === "new" ? "New business permit" : "Permit renewal"} · Submitted ${formatDate(app.submitted_at)}`}
+      >
+        <StatusChip status={app.status} />
+      </PageHeading>
+
+      {app.status === "returned" ? <Alert tone="bad" title="Returned to the owner">{app.remarks}</Alert> : null}
+      {app.status === "submitted" ? <StartReview applicationId={app.id} /> : null}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="flex flex-col gap-4 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
+          <h2 className="text-[19px] font-semibold">Business</h2>
+          <Facts items={[
+            ["Business name", b.business_name], ["Trade name", b.trade_name || "None"],
+            ["Business type", b.business_type], ["Line of business", b.line_of_business || "Not given"],
+            ["Address", `${b.address}, Brgy. ${b.barangay}`], ["TIN", b.tin || "Not given"],
+            ["DTI / SEC / CDA no.", b.dti_sec_number || "Not given"], ["Employees", b.number_of_employees?.toString() ?? "Not given"],
+            app.application_type === "renewal"
+              ? ["Gross sales declared", peso(app.gross_sales_declared)]
+              : ["Capital investment", peso(b.capital_investment)],
+          ]} />
+        </section>
+        <section className="flex flex-col gap-4 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
+          <h2 className="text-[19px] font-semibold">Owner</h2>
+          <Facts items={[
+            ["Name", owner?.full_name || "Not given"], ["Contact number", owner?.contact_number || "Not given"],
+            ["Home address", owner?.address || "Not given"],
+            ["Valid ID", owner?.valid_id_type ? `${owner.valid_id_type}${owner.valid_id_number ? `, ${owner.valid_id_number}` : ""}` : "Not given"],
+          ]} />
+        </section>
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[21px] font-semibold">Documents</h2>
+            <p className="text-[13px] text-ink-soft">
+              {accepted} of {checklist.length} accepted{rejected ? `, ${rejected} rejected` : ""}.
+              {checking ? " Open each file, then accept it or reject it with a reason." : ""}
+            </p>
+          </div>
+        </div>
+        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+          {checklist.map((c, i) => (
+            <li key={c.requirementId} className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <p className="font-semibold">{c.name}{c.required ? "" : <span className="font-normal text-ink-soft"> (optional)</span>}</p>
+                {c.document ? (
+                  <>
+                    <p className="text-[13px]">
+                      {signed[i] ? <a href={signed[i]!} target="_blank" rel="noreferrer" className="text-accent">{c.document.fileName}</a> : c.document.fileName}
+                    </p>
+                    <p>
+                      <span className={`inline-flex rounded-[3px] px-2 py-0.5 text-[12px] font-semibold ${docTone[c.document.status]}`}>{docLabel[c.document.status]}</span>
+                      {c.document.remarks ? <span className="ml-2 text-[13px] text-bad">{c.document.remarks}</span> : null}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[13px] font-semibold text-warn">{c.required ? "Not uploaded" : "Not uploaded (optional)"}</p>
+                )}
+              </div>
+              {checking && c.document ? (
+                <DocumentDecision
+                  key={`${c.document.id}-${c.document.status}`}
+                  applicationId={app.id} documentId={c.document.id} label={c.name} status={c.document.status}
+                />
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+export default function ReviewPage({ params }: PageProps<"/admin/applications/[id]">) {
+  return (
+    <Suspense fallback={<PageLoading title="Review application" />}>
+      <ReviewContent params={params} />
+    </Suspense>
+  );
+}
