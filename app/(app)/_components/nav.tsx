@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavItem = { label: string; href?: string };
+export type NavItem = { label: string; href?: string; preview?: boolean };
 export type NavGroup = { title?: string; items: NavItem[] };
 
 // Pages without an href are planned for a later sprint and shown as not yet available.
+// Pages marked preview open a screen with sample data that does not work yet.
 export function Nav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
   return (
@@ -29,9 +30,10 @@ export function Nav({ groups }: { groups: NavGroup[] }) {
                 key={item.label}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-[var(--radius-ui)] px-3 py-2 text-[14px] no-underline transition-colors duration-150 ${active ? "bg-accent-soft font-semibold text-accent" : "text-ink-nav hover:bg-faint hover:text-ink"}`}
+                className={`flex items-center justify-between gap-2 rounded-[var(--radius-ui)] px-3 py-2 text-[14px] no-underline transition-colors duration-150 ${active ? "bg-accent-soft font-semibold text-accent" : "text-ink-nav hover:bg-faint hover:text-ink"}`}
               >
                 {item.label}
+                {item.preview ? <span title="Preview: sample data, not working yet" className="size-2 shrink-0 rounded-full border border-dashed border-muted"><span className="sr-only">(preview)</span></span> : null}
               </Link>
             );
           })}
