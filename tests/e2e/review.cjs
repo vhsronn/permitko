@@ -127,5 +127,44 @@ const docRow = (p, name) => p.locator('li', { has: p.getByText(name, { exact: tr
   log(await seen(p.getByText('1 of 3 offices have recorded their result.')) && await seen(p.getByText('Two serviced extinguishers')), 'the admin sees the office result');
   await ctx.close();
 
+  // ---------- PK-17: approval and return with remarks ----------
+  const approveBtn = p => p.getByRole('button', { name: 'Approve application' });
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${appId}`);
+  log(await approveBtn(p).isDisabled() && await seen(p.getByText(/2 still have not/)), 'approval waits until every office has recorded its result');
+  log(asUser('jose@example.com', `update applications set status='approved' where id='${appId}'`).includes('Wait until every reviewing office'), 'the database refuses an early approval');
+  sql(`update office_reviews set result='approved', inspection_date=current_date where id=(select r.id from office_reviews r join reviewing_offices o on o.id=r.office_id where application_id='${appId}' and o.office_name='Barangay')`);
+  sql(`update office_reviews set result='returned', inspection_date=current_date, remarks='The signboard is inside the road setback. Move it before re-inspection.' where id='${zoningReview}'`);
+  await p.reload();
+  log(await approveBtn(p).isDisabled() && await seen(p.getByText(/An office returned this application/)), 'an application an office returned cannot be approved');
+  log(asUser('jose@example.com', `update applications set status='approved' where id='${appId}'`).includes('An office returned this application'), 'the database refuses that approval too');
+  const remarksBox = p.getByLabel('Remarks for the owner');
+  log((await remarksBox.inputValue()).startsWith('Zoning: The signboard is inside the road setback.'), "the return remarks start from the office's reason");
+  await p.getByRole('button', { name: 'Return to the owner' }).click();
+  await p.getByText('Returned to the owner').waitFor();
+  log(sql(`select status||' | '||remarks from applications where id='${appId}'`).startsWith('returned | Zoning: The signboard'), 'the application is returned with the remarks');
+  log(sql(`select message from notifications where application_id='${appId}' order by id desc limit 1`).includes('was returned: Zoning: The signboard'), 'the owner is notified with the remarks');
+  log(asUser('ana@example.com', `update office_reviews set remarks='changed' where id='${fireReview}'`).includes('only be recorded while the application is with the reviewing offices'), 'office results are locked once the BPLO decides');
+  await ctx.close();
+
+  // A second application, approved all the way through.
+  const renewalId = sql(`select a.id from applications a join businesses b on b.id=a.business_id where b.business_name='Santos Sari-Sari Store'`);
+  sql(`update applications set gross_sales_declared=1200000 where id='${renewalId}'`);
+  sql(`insert into application_documents (application_id, requirement_id, file_name, file_path, file_type) select '${renewalId}', r.id, r.name||'.pdf', 'test/'||r.id||'.pdf', 'application/pdf' from requirements r where r.is_active and r.is_required and 'renewal'=any(r.applies_to)`);
+  log(asUser('maria@example.com', `update applications set status='submitted' where id='${renewalId}'`) === '', 'the owner submits a renewal');
+  log(asUser('jose@example.com', `update applications set status='under_document_review' where id='${renewalId}'; update application_documents set verification_status='accepted' where application_id='${renewalId}'; select forward_to_offices('${renewalId}')`) === '', 'the admin accepts its documents and forwards it');
+  sql(`update office_reviews set result='approved', inspection_date=current_date where application_id='${renewalId}'`);
+  const renewalNo = sql(`select application_no from applications where id='${renewalId}'`);
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${renewalId}`);
+  log(await seen(p.getByText('Every reviewing office approved.', { exact: false })) && await approveBtn(p).isEnabled(), 'approval is offered once every office approved');
+  await approveBtn(p).click();
+  await p.getByText('Every reviewing office approved this application.', { exact: false }).waitFor();
+  log(sql(`select status from applications where id='${renewalId}'`) === 'approved', `${renewalNo} is approved`);
+  log(sql(`select new_status||' '||u.email from status_history h join auth.users u on u.id=h.changed_by where application_id='${renewalId}' order by h.id desc limit 1`) === 'approved jose@example.com', 'the approval is logged with the admin who approved it');
+  log(sql(`select message from notifications where application_id='${renewalId}' order by id desc limit 1`).includes('is now approved'), 'the owner is notified of the approval');
+  log(!(await p.getByRole('button', { name: 'Return to the owner' }).count()), 'an approved application can no longer be returned');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });
