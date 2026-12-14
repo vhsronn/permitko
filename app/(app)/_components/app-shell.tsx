@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { requireRole } from "@/lib/auth";
-import { ROLE_LABEL, type Role } from "@/lib/types";
+import { ROLE_HOME, ROLE_LABEL, type Role } from "@/lib/types";
 import { signOut } from "../../(auth)/actions";
 import { Nav, type NavGroup } from "./nav";
+import { withPreviews } from "../_preview/preview-page";
+import type { Area } from "../_preview/screens";
 
 const NAV: Record<Role, NavGroup[]> = {
   business_owner: [{ items: [
@@ -46,7 +48,7 @@ export async function RoleShell({ role, children }: { role: Role; children: Reac
             <Logo />
             <p className="text-[12px] text-ink-soft">Cabuyao City BPLO</p>
           </div>
-          <Nav groups={NAV[role]} />
+          <Nav groups={withPreviews(ROLE_HOME[role].slice(1) as Area, NAV[role])} />
         </div>
         <div className="flex flex-col gap-0.5 text-[12px]">
           <p className="text-[13px] font-semibold text-ink">{profile.fullName || profile.email}</p>
