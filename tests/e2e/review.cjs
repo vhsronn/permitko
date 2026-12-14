@@ -70,5 +70,31 @@ const docRow = (p, name) => p.locator('li', { has: p.getByText(name, { exact: tr
   log(!p.url().includes('/admin/'), "office staff can't open the admin review page");
   await ctx.close();
 
+  // ---------- PK-15: forwarding to reviewing offices ----------
+  sql(`update reviewing_offices set business_types='{Food}' where office_name='Sanitary / Health'`);
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${appId}`);
+  const forward = p.getByRole('button', { name: /^Forward to \d+ office/ });
+  log(await seen(p.getByText(/Accept every document before forwarding/)) && await forward.isDisabled(), 'forwarding is blocked while a document is rejected, with the reason');
+  log(asUser('jose@example.com', `select forward_to_offices('${appId}')`).includes('Accept every document'), 'the database refuses to forward with a rejected document');
+  log(asUser('jose@example.com', `update applications set status='for_office_review' where id='${appId}'`).includes('Accept every document'), 'the database refuses a direct status change too');
+  await docRow(p, cedula).getByRole('button', { name: `Accept ${cedula}` }).click();
+  await docRow(p, cedula).getByText('Accepted', { exact: true }).waitFor();
+  const offices = await p.locator('form li').allTextContents();
+  log(offices.join(',') === 'Barangay,Fire (BFP),Zoning', `only offices that cover Services are listed: ${offices.join(', ')}`);
+  await forward.click();
+  await p.getByRole('heading', { name: 'Reviewing offices' }).waitFor();
+  log(sql(`select status from applications where id='${appId}'`) === 'for_office_review', 'forwarding moves the application to For office review');
+  log(sql(`select string_agg(o.office_name||':'||r.result, ',' order by o.office_name) from office_reviews r join reviewing_offices o on o.id=r.office_id where application_id='${appId}'`) === 'Barangay:pending,Fire (BFP):pending,Zoning:pending', 'it is assigned to each applicable office, waiting for inspection');
+  log(await seen(p.getByText('0 of 3 offices have recorded their result.')), 'the review page shows the office progress');
+  log(sql(`select message from notifications where application_id='${appId}' order by id desc limit 1`).includes('for office review'), 'the owner is notified');
+  log(asUser('maria@example.com', `select forward_to_offices('${appId}')`).includes('Only a BPLO admin'), "an owner can't forward an application");
+  await p.goto(BASE + '/admin');
+  log(await seen(p.getByRole('heading', { name: 'With reviewing offices' })) && await seen(p.getByText('0 of 3')), 'the queue lists it under With reviewing offices');
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'ana@example.com'));
+  log(await seen(p.getByText('Santos Printing Services')), 'the Fire (BFP) inspector sees it in their assigned inspections');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

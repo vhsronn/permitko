@@ -10,12 +10,16 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../../../_components/page-heading";
 import { PageLoading } from "../../../_components/page-loading";
 import { DocumentDecision } from "./document-decision";
+import { ForwardPanel } from "./forward-panel";
 import { StartReview } from "./start-review";
 
 export const metadata: Metadata = { title: "Review application" };
 
 const docTone = { pending: "bg-info-bg text-info", accepted: "bg-ok-bg text-ok", rejected: "bg-bad-bg text-bad" } as const;
 const docLabel = { pending: "Waiting for check", accepted: "Accepted", rejected: "Rejected" } as const;
+const resultTone = { pending: "bg-info-bg text-info", approved: "bg-ok-bg text-ok", returned: "bg-bad-bg text-bad" } as const;
+const resultLabel = { pending: "Waiting for inspection", approved: "Approved", returned: "Returned" } as const;
+type Review = { id: string; result: "pending" | "approved" | "returned"; remarks: string | null; inspection_date: string | null; reviewed_at: string | null; reviewing_offices: { office_name: string } | null };
 const peso = (n: number | null) => (n === null ? "Not given" : `PHP ${Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`);
 
 type Business = {
@@ -54,6 +58,13 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
   const accepted = uploaded.filter((c) => c.document!.status === "accepted").length;
   const rejected = uploaded.filter((c) => c.document!.status === "rejected").length;
   const checking = app.status === "under_document_review";
+  const [{ data: offices }, { data: blocker }, { data: reviewRows }] = await Promise.all([
+    checking ? supabase.rpc("applicable_offices", { app: app.id }) : Promise.resolve({ data: null }),
+    checking ? supabase.rpc("forwarding_blocker", { app: app.id }) : Promise.resolve({ data: null }),
+    supabase.from("office_reviews").select("id, result, remarks, inspection_date, reviewed_at, reviewing_offices(office_name)").eq("application_id", app.id),
+  ]);
+  const reviews = ((reviewRows ?? []) as unknown as Review[]).sort((x, y) => (x.reviewing_offices?.office_name ?? "").localeCompare(y.reviewing_offices?.office_name ?? ""));
+  const done = reviews.filter((r) => r.result !== "pending").length;
   const signed = await Promise.all(
     checklist.map(async (c) => c.document ? (await supabase.storage.from("documents").createSignedUrl(c.document.filePath, 600)).data?.signedUrl ?? null : null),
   );
@@ -133,6 +144,35 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
           ))}
         </ul>
       </section>
+
+      {checking ? (
+        <ForwardPanel
+          applicationId={app.id}
+          offices={((offices ?? []) as { office_name: string }[]).map((o) => o.office_name)}
+          blocker={(blocker as string | null) ?? null}
+        />
+      ) : null}
+
+      {reviews.length && app.status !== "under_document_review" ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[21px] font-semibold">Reviewing offices</h2>
+            <p className="text-[13px] text-ink-soft">{done} of {reviews.length} offices have recorded their result.</p>
+          </div>
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+            {reviews.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <p className="font-semibold">{r.reviewing_offices?.office_name}</p>
+                  {r.remarks ? <p className="text-[13px]">{r.remarks}</p> : null}
+                  {r.inspection_date ? <p className="text-[12px] text-ink-soft">Inspected {formatDate(r.inspection_date)}</p> : null}
+                </div>
+                <span className={`inline-flex rounded-[3px] px-2 py-0.5 text-[12px] font-semibold ${resultTone[r.result]}`}>{resultLabel[r.result]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }
