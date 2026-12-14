@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { EDITABLE, FILE_TYPES } from "@/lib/applications";
+import { emailNotifications } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { error?: string; errors?: Record<string, string>; ok?: boolean; values?: Record<string, string> };
@@ -128,6 +129,7 @@ export async function submitApplication(_prev: ActionState, form: FormData): Pro
     // The database's business-rule messages are written for owners.
     return { error: error.code === "23514" || error.code === "42501" ? error.message : "The application could not be submitted. Try again." };
   }
+  await emailNotifications(supabase, id);
   revalidatePath("/owner", "layout");
   redirect(`/owner/applications/${id}?submitted=1`);
 }

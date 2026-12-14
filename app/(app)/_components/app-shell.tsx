@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { ROLE_HOME, ROLE_LABEL, type Role } from "@/lib/types";
 import { signOut } from "../../(auth)/actions";
 import { Nav, type NavGroup } from "./nav";
@@ -11,7 +12,8 @@ import type { Area } from "../_preview/screens";
 const NAV: Record<Role, NavGroup[]> = {
   business_owner: [{ items: [
     { label: "Dashboard", href: "/owner" },
-    { label: "My businesses", href: "/owner/businesses" }, { label: "Applications", href: "/owner/applications" }, { label: "Payments" }, { label: "Permits" },
+    { label: "My businesses", href: "/owner/businesses" }, { label: "Applications", href: "/owner/applications" },
+    { label: "Notifications", href: "/owner/notifications" }, { label: "Payments" }, { label: "Permits" },
   ] }],
   bplo_admin: [
     { items: [
@@ -28,6 +30,17 @@ const NAV: Record<Role, NavGroup[]> = {
   ] }],
 };
 
+// PK-20: the owner's unread notifications, shown as a count in the sidebar.
+async function unreadCount() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false);
+  return count ?? 0;
+}
+
+function withUnread(groups: NavGroup[], unread: number): NavGroup[] {
+  return groups.map((g) => ({ ...g, items: g.items.map((i) => (i.label === "Notifications" ? { ...i, badge: unread } : i)) }));
+}
+
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 }
@@ -36,6 +49,7 @@ function initials(name: string) {
 // a user with another role is sent to their own home page.
 export async function RoleShell({ role, children }: { role: Role; children: ReactNode }) {
   const profile = await requireRole(role);
+  const unread = role === "business_owner" ? await unreadCount() : 0;
   const subtitle = profile.role === "office_staff" && profile.officeName
     ? `${profile.officeName} inspector`
     : ROLE_LABEL[profile.role];
@@ -48,7 +62,7 @@ export async function RoleShell({ role, children }: { role: Role; children: Reac
             <Logo />
             <p className="text-[12px] text-ink-soft">Cabuyao City BPLO</p>
           </div>
-          <Nav groups={withPreviews(ROLE_HOME[role].slice(1) as Area, NAV[role])} />
+          <Nav groups={withUnread(withPreviews(ROLE_HOME[role].slice(1) as Area, NAV[role]), unread)} />
         </div>
         <div className="flex flex-col gap-0.5 text-[12px]">
           <p className="text-[13px] font-semibold text-ink">{profile.fullName || profile.email}</p>

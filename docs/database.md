@@ -15,6 +15,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0007_office_results.sql` | Reviewing office results: only while the application is with the offices, with the inspection date, remarks required to return |
 | `supabase/migrations/0008_approval.sql` | Final approval only when every reviewing office approved |
 | `supabase/migrations/0009_resubmission.sql` | Resubmitting a returned application only after every rejected document is replaced |
+| `supabase/migrations/0010_notification_email.sql` | Email copies of notifications: records when each one was emailed |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -71,7 +72,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - An application is forwarded only when every document is accepted. It goes to every active reviewing office that covers its business type (an office with no business types covers all). On a resubmission, offices that returned it review it again.
 - Office staff record Approved or Returned with the inspection date (not in the future) for their own office only, and only while the application is with the offices. Returning needs remarks.
 - The BPLO approves an application only when every reviewing office approved it. If any office returned it, the BPLO returns it to the owner with remarks instead.
-- Every status change is written to the status history and sends the owner a notification.
+- Every status change is written to the status history and sends the owner a notification. When an email server is set up, the app also emails each notification once.
 - Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.
 - Changes to fees, requirements, offices, payments, permits and user roles are written to the audit log.
 

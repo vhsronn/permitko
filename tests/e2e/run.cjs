@@ -5,7 +5,7 @@ const run = (cmd) => execSync(cmd, { stdio: 'inherit' });
 run('npx supabase db reset');
 fetch('http://127.0.0.1:54324/api/v1/messages', { method: 'DELETE' }).then(() => {
   let failed = false;
-  for (const suite of ['auth', 'business', 'application', 'review']) {
+  for (const suite of ['auth', 'business', 'application', 'review', 'notifications']) {
     console.log(`\n== ${suite}`);
     try { run(`node tests/e2e/${suite}.cjs`); } catch { failed = true; }
   }
