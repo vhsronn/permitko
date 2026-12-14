@@ -37,6 +37,7 @@ async function ApplicationContent({ params, searchParams }: {
   const checklist = await getChecklist(supabase, { id: app.id, application_type: app.application_type, business_type: business.business_type });
   const editable = EDITABLE.includes(app.status);
   const missing = checklist.filter((c) => c.required && !c.document).length;
+  const rejected = checklist.filter((c) => c.document?.status === "rejected").length;
   const signed = await Promise.all(
     checklist.map(async (c) => c.document ? (await supabase.storage.from("documents").createSignedUrl(c.document.filePath, 600)).data?.signedUrl ?? null : null),
   );
@@ -122,7 +123,7 @@ async function ApplicationContent({ params, searchParams }: {
         </ul>
       </section>
 
-      {editable ? <SubmitForm applicationId={app.id} missing={missing} resubmit={app.status === "returned"} /> : null}
+      {editable ? <SubmitForm applicationId={app.id} missing={missing} rejected={rejected} resubmit={app.status === "returned"} /> : null}
     </>
   );
 }

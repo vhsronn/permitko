@@ -93,6 +93,9 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
       </PageHeading>
 
       {app.status === "returned" ? <Alert tone="bad" title="Returned to the owner">{app.remarks}</Alert> : null}
+      {app.remarks && (app.status === "submitted" || app.status === "under_document_review" || app.status === "for_office_review") ? (
+        <Alert tone="info" title="Resubmitted after a return">It was returned with these remarks: {app.remarks}</Alert>
+      ) : null}
       {app.status === "approved" ? <Alert tone="ok" title="Approved">Every reviewing office approved this application. The owner has been told, and the fees are assessed next.</Alert> : null}
       {app.status === "submitted" ? <StartReview applicationId={app.id} /> : null}
 
