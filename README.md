@@ -1,7 +1,7 @@
 # PermitKo
 
 **Online Business Permit and Licensing System**
-University of Cabuyao, College of Computing Studies, CSP113 Software Engineering 1
+University of Cabuyao, College of Computing Studies, CSP109 Software Engineering 1
 
 PermitKo lets business owners apply for new business permits and renewals online, upload requirements, view computed fees and track their application status. BPLO admins and reviewing offices (Zoning, Fire, Sanitary/Health, Barangay) evaluate applications, BPLO admins record payments and manage the system settings, and the system generates the receipt and a printable permit with a reference number.
 
