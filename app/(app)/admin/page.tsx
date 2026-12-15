@@ -20,7 +20,7 @@ async function AdminHomeContent() {
   const supabase = await createClient();
   const { data: apps } = await supabase
     .from("applications")
-    .select("id, application_no, application_type, status, submitted_at, businesses(business_name, barangay), profiles!applications_applicant_id_fkey(full_name), office_reviews(result)")
+    .select("id, application_no, application_type, status, remarks, submitted_at, businesses(business_name, barangay), profiles!applications_applicant_id_fkey(full_name), office_reviews(result)")
     .neq("status", "draft")
     .order("submitted_at", { ascending: true });
   const rows = apps ?? [];
@@ -54,7 +54,7 @@ async function AdminHomeContent() {
                     <td className="tabular px-4 py-3 font-semibold"><Link href={`/admin/applications/${a.id}`} className="text-accent">{a.application_no}</Link></td>
                     <td className="px-4 py-3"><span className="font-semibold">{b?.business_name}</span><br /><span className="text-[12px] text-ink-soft">Brgy. {b?.barangay}</span></td>
                     <td className="px-4 py-3">{o?.full_name}</td>
-                    <td className="px-4 py-3">{a.application_type === "new" ? "New" : "Renewal"}</td>
+                    <td className="px-4 py-3">{a.application_type === "new" ? "New" : "Renewal"}{a.remarks ? <><br /><span className="text-[12px] font-semibold text-warn">Resubmitted</span></> : null}</td>
                     <td className="px-4 py-3">{formatDate(a.submitted_at)}</td>
                     <td className="px-4 py-3"><StatusChip status={a.status} /></td>
                   </tr>

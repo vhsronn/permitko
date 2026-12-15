@@ -22,6 +22,7 @@ async function signIn(b, email) {
   return { ctx, p };
 }
 const docRow = (p, name) => p.locator('li', { has: p.getByText(name, { exact: true }) });
+const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n') });
 
 (async () => {
   const appId = sql(`select a.id from applications a join businesses b on b.id=a.business_id where a.status='submitted' and b.business_type='Services' limit 1`);
@@ -164,6 +165,41 @@ const docRow = (p, name) => p.locator('li', { has: p.getByText(name, { exact: tr
   log(sql(`select new_status||' '||u.email from status_history h join auth.users u on u.id=h.changed_by where application_id='${renewalId}' order by h.id desc limit 1`) === 'approved jose@example.com', 'the approval is logged with the admin who approved it');
   log(sql(`select message from notifications where application_id='${renewalId}' order by id desc limit 1`).includes('is now approved'), 'the owner is notified of the approval');
   log(!(await p.getByRole('button', { name: 'Return to the owner' }).count()), 'an approved application can no longer be returned');
+  await ctx.close();
+
+  // ---------- PK-18: resubmission of returned applications ----------
+  // The return also rejected the cedula, so the owner must replace it.
+  sql(`update application_documents set verification_status='rejected', verifier_remarks='The cedula is not signed.' where application_id='${appId}' and requirement_id=(select id from requirements where name like 'Community%')`);
+  ({ ctx, p } = await signIn(b, 'maria@example.com'));
+  await p.goto(`${BASE}/owner/applications/${appId}`);
+  log(await seen(p.getByText(/Zoning: The signboard is inside the road setback/)), 'the owner sees the return remarks');
+  log(await seen(p.getByText('Replace 1 rejected document to resubmit.')) && await p.getByRole('button', { name: 'Resubmit application' }).isDisabled(), 'resubmitting is blocked until the rejected document is replaced');
+  log(asUser('maria@example.com', `update applications set status='submitted' where id='${appId}'`).includes('Replace the rejected documents before resubmitting: Community tax certificate (cedula)'), 'the database refuses the resubmission too');
+  await docRow(p, cedula).locator('input[type=file]').setInputFiles(pdf('cedula-signed.pdf'));
+  for (let i = 0; i < 40 && !docs().includes('pending'); i++) await new Promise(r => setTimeout(r, 250));
+  log(sql(`select file_name||' '||verification_status from application_documents d join requirements r on r.id=d.requirement_id where application_id='${appId}' and r.name like 'Community%'`) === 'cedula-signed.pdf pending', 'the replacement waits for a new check');
+  await p.reload();
+  log(await seen(p.getByText(/keeps the same number/)), 'the owner is told the application keeps its number');
+  await p.getByRole('button', { name: 'Resubmit application' }).click(); await p.waitForURL('**?submitted=1');
+  log(sql(`select status||' '||application_no from applications where id='${appId}'`) === `submitted ${appNo}`, `the resubmitted application keeps ${appNo}`);
+  log(docs().split(',').filter(x => x === 'accepted').length === 4, 'documents accepted before stay accepted');
+  await ctx.close();
+
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  log(await seen(p.locator('tr', { has: p.getByText(appNo) }).getByText('Resubmitted')), 'the queue marks it as resubmitted');
+  await p.getByRole('link', { name: appNo }).click(); await p.waitForURL(`**/admin/applications/${appId}`);
+  log(await seen(p.getByText('Resubmitted after a return')), 'the review page shows the earlier remarks');
+  await p.getByRole('button', { name: 'Start document review' }).click();
+  await docRow(p, cedula).getByRole('button', { name: `Accept ${cedula}` }).click();
+  await docRow(p, cedula).getByText('Accepted', { exact: true }).waitFor();
+  await p.getByRole('button', { name: /^Forward to 3 offices/ }).click();
+  await p.getByRole('heading', { name: 'Reviewing offices' }).waitFor();
+  log(sql(`select string_agg(o.office_name||':'||r.result, ',' order by o.office_name) from office_reviews r join reviewing_offices o on o.id=r.office_id where application_id='${appId}'`) === 'Barangay:approved,Fire (BFP):approved,Zoning:pending', 'forwarding again sends it back only to the office that returned it');
+  sql(`update office_reviews set result='approved', inspection_date=current_date, remarks='Signboard moved. Passed.' where id='${zoningReview}'`);
+  await p.reload(); await approveBtn(p).click();
+  await p.getByText('Every reviewing office approved this application.', { exact: false }).waitFor();
+  log(sql(`select status from applications where id='${appId}'`) === 'approved', 'the resubmitted application is approved');
+  log(sql(`select string_agg(new_status::text, '>' order by id) from status_history where application_id='${appId}'`).endsWith('returned>submitted>under_document_review>for_office_review>approved'), 'the status history shows the whole second round');
   await ctx.close();
 
   await b.close();
