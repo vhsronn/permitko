@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth";
+import { emailNotifications } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 
 export type ReviewState = { error?: string; ok?: boolean };
@@ -38,6 +39,7 @@ export async function startReview(_prev: ReviewState, form: FormData): Promise<R
     .eq("id", id).eq("status", "submitted").select("id");
   if (error) return { error: dbError(error, "The review could not be started. Try again.") };
   if (!data?.length) return { error: "Someone else already started this review. The page shows its current status." };
+  await emailNotifications(supabase, id);
   refresh(id);
   return { ok: true };
 }
@@ -71,6 +73,7 @@ export async function forwardToOffices(_prev: ReviewState, form: FormData): Prom
   if (!supabase) return { error: "Only a BPLO admin can forward applications." };
   const { error } = await supabase.rpc("forward_to_offices", { app: id });
   if (error) return { error: dbError(error, "The application could not be forwarded. Try again.") };
+  await emailNotifications(supabase, id);
   refresh(id);
   return { ok: true };
 }
@@ -89,6 +92,7 @@ export async function returnApplication(_prev: ReviewState, form: FormData): Pro
     .eq("id", id).in("status", ["under_document_review", "for_office_review"]).select("id");
   if (error) return { error: dbError(error, "The application could not be returned. Try again.") };
   if (!data?.length) return { error: "This application can no longer be returned. The page shows its current status." };
+  await emailNotifications(supabase, id);
   refresh(id);
   return { ok: true };
 }
@@ -104,6 +108,7 @@ export async function approveApplication(_prev: ReviewState, form: FormData): Pr
     .eq("id", id).eq("status", "for_office_review").select("id");
   if (error) return { error: dbError(error, "The application could not be approved. Try again.") };
   if (!data?.length) return { error: "This application can no longer be approved. The page shows its current status." };
+  await emailNotifications(supabase, id);
   refresh(id);
   return { ok: true };
 }

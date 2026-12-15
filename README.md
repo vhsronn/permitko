@@ -29,6 +29,10 @@ PermitKo lets business owners apply for new business permits and renewals online
    npm run dev
    ```
 
+### Notification emails (optional)
+
+Every status change shows up under **Notifications** for the business owner. To also email them a copy, set an SMTP server in `.env.local` (and in Vercel's environment variables): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM`. See `.env.example` for a Gmail example. With no `SMTP_HOST`, notifications stay in the app only. Treat `SMTP_PASS` as a secret: never commit it.
+
 ### Run Supabase on your computer (optional)
 
 To develop without touching the shared Supabase project, run Supabase locally with Docker:
@@ -37,7 +41,7 @@ To develop without touching the shared Supabase project, run Supabase locally wi
 npx supabase start
 ```
 
-This applies every migration and the seed data, and prints a local URL and publishable key: put them in `.env.local`. Confirmation emails go to a local inbox at http://127.0.0.1:54324 instead of real email. `npx supabase db reset` starts the local database over. `npx supabase stop` shuts it down.
+This applies every migration and the seed data, and prints a local URL and publishable key: put them in `.env.local`. Confirmation emails go to a local inbox at http://127.0.0.1:54324 instead of real email. To see notification emails there too, set `SMTP_HOST=127.0.0.1` and `SMTP_PORT=54325` in `.env.local`. `npx supabase db reset` starts the local database over. `npx supabase stop` shuts it down.
 
 If your network blocks Supabase's image registry, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io` before `npx supabase start` to download the same images from Docker Hub.
 
