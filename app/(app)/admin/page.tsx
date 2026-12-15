@@ -20,12 +20,13 @@ async function AdminHomeContent() {
   const supabase = await createClient();
   const { data: apps } = await supabase
     .from("applications")
-    .select("id, application_no, application_type, status, submitted_at, businesses(business_name, barangay), profiles!applications_applicant_id_fkey(full_name)")
+    .select("id, application_no, application_type, status, submitted_at, businesses(business_name, barangay), profiles!applications_applicant_id_fkey(full_name), office_reviews(result)")
     .neq("status", "draft")
     .order("submitted_at", { ascending: true });
   const rows = apps ?? [];
   const count = (s: string) => rows.filter((a) => a.status === s).length;
   const queue = rows.filter((a) => a.status === "submitted" || a.status === "under_document_review");
+  const withOffices = rows.filter((a) => a.status === "for_office_review");
 
   return (
     <>
@@ -68,6 +69,34 @@ async function AdminHomeContent() {
           <p className="mt-1 text-[14px] text-ink-soft">Submitted applications will appear here, oldest first.</p>
         </div>
       )}
+      {withOffices.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[21px] font-semibold">With reviewing offices</h2>
+          <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface">
+            <table className="w-full text-left text-[14px]">
+              <thead className="border-b border-line-strong text-[12px] text-ink-soft">
+                <tr><th className="px-4 py-2.5 font-medium">Application no.</th><th className="px-4 py-2.5 font-medium">Business</th><th className="px-4 py-2.5 font-medium">Offices done</th><th className="px-4 py-2.5 font-medium">Next step</th></tr>
+              </thead>
+              <tbody>
+                {withOffices.map((a) => {
+                  const b = a.businesses as unknown as { business_name: string; barangay: string } | null;
+                  const results = (a.office_reviews as unknown as { result: string }[] | null) ?? [];
+                  const done = results.filter((r) => r.result !== "pending").length;
+                  const returned = results.some((r) => r.result === "returned");
+                  return (
+                    <tr key={a.id} className="border-t border-line first:border-t-0">
+                      <td className="tabular px-4 py-3 font-semibold"><Link href={`/admin/applications/${a.id}`} className="text-accent">{a.application_no}</Link></td>
+                      <td className="px-4 py-3"><span className="font-semibold">{b?.business_name}</span><br /><span className="text-[12px] text-ink-soft">Brgy. {b?.barangay}</span></td>
+                      <td className="tabular px-4 py-3">{done} of {results.length}</td>
+                      <td className="px-4 py-3">{returned ? "An office returned it" : done === results.length ? "Ready for your decision" : "Waiting for inspections"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

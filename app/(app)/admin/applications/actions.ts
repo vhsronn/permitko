@@ -62,3 +62,15 @@ export async function reviewDocument(_prev: ReviewState, form: FormData): Promis
   refresh(appId);
   return { ok: true };
 }
+
+// PK-15: send the application to every active office that covers its
+// business type. UNDER_DOCUMENT_REVIEW > FOR_OFFICE_REVIEW.
+export async function forwardToOffices(_prev: ReviewState, form: FormData): Promise<ReviewState> {
+  const id = field(form, "application_id");
+  const supabase = await adminClient();
+  if (!supabase) return { error: "Only a BPLO admin can forward applications." };
+  const { error } = await supabase.rpc("forward_to_offices", { app: id });
+  if (error) return { error: dbError(error, "The application could not be forwarded. Try again.") };
+  refresh(id);
+  return { ok: true };
+}
