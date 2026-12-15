@@ -10,6 +10,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0002_functions_and_triggers.sql` | Business rules: status order, required documents, application numbers, status history, notifications, audit log |
 | `supabase/migrations/0003_row_level_security.sql` | Who can see and change each table |
 | `supabase/migrations/0004_document_storage.sql` | The private `documents` bucket for uploaded requirements |
+| `supabase/migrations/0005_document_review.sql` | The BPLO admin's document check: only during document review, remarks required to reject |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -28,7 +29,7 @@ Then run `supabase/seed.sql` in the SQL editor.
 
 **Option B, SQL editor**
 
-In the Supabase dashboard, open **SQL Editor** and run the four migration files in order (0001 to 0004), then `supabase/seed.sql`.
+In the Supabase dashboard, open **SQL Editor** and run every migration file in order (0001, 0002 and so on), then `supabase/seed.sql`.
 
 ## Roles
 
@@ -61,6 +62,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - An application cannot be submitted until every required document for its type (new or renewal) and business type is uploaded.
 - The application number (`BPLO-2026-00001`) is created on the first submit and kept on resubmit.
 - Returning an application needs remarks for the owner.
+- Documents are accepted or rejected only while the application is under document review, and a rejection needs remarks.
 - Every status change is written to the status history and sends the owner a notification.
 - Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.
 - Changes to fees, requirements, offices, payments, permits and user roles are written to the audit log.
