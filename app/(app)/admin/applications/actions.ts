@@ -74,3 +74,36 @@ export async function forwardToOffices(_prev: ReviewState, form: FormData): Prom
   refresh(id);
   return { ok: true };
 }
+
+// PK-17: return the application to the owner with remarks, from the document
+// check or from the offices' review.
+export async function returnApplication(_prev: ReviewState, form: FormData): Promise<ReviewState> {
+  const id = field(form, "application_id");
+  const remarks = field(form, "remarks");
+  if (!remarks) return { error: "Add remarks that tell the owner what to fix." };
+  if (remarks.length > 1000) return { error: "Keep the remarks under 1,000 characters." };
+  const supabase = await adminClient();
+  if (!supabase) return { error: "Only a BPLO admin can return applications." };
+  const { data, error } = await supabase
+    .from("applications").update({ status: "returned", remarks })
+    .eq("id", id).in("status", ["under_document_review", "for_office_review"]).select("id");
+  if (error) return { error: dbError(error, "The application could not be returned. Try again.") };
+  if (!data?.length) return { error: "This application can no longer be returned. The page shows its current status." };
+  refresh(id);
+  return { ok: true };
+}
+
+// PK-17: final BPLO approval once every reviewing office has approved.
+// FOR_OFFICE_REVIEW > APPROVED.
+export async function approveApplication(_prev: ReviewState, form: FormData): Promise<ReviewState> {
+  const id = field(form, "application_id");
+  const supabase = await adminClient();
+  if (!supabase) return { error: "Only a BPLO admin can approve applications." };
+  const { data, error } = await supabase
+    .from("applications").update({ status: "approved" })
+    .eq("id", id).eq("status", "for_office_review").select("id");
+  if (error) return { error: dbError(error, "The application could not be approved. Try again.") };
+  if (!data?.length) return { error: "This application can no longer be approved. The page shows its current status." };
+  refresh(id);
+  return { ok: true };
+}

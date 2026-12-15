@@ -122,39 +122,6 @@ export function FakeSelect({ label, value, options }: { label: string; value: st
   );
 }
 
-export function FakeTextarea({ label, value }: { label: string; value?: string }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-medium text-ink">{label}</span>
-      <textarea rows={3} defaultValue={value} className={control} />
-    </label>
-  );
-}
-
-export function FakeCheck({ label, checked, note }: { label: string; checked?: boolean; note?: string }) {
-  return (
-    <label className="flex items-start gap-2.5 text-[14px]">
-      <input type="checkbox" defaultChecked={checked} className="mt-0.5 size-4 accent-[var(--accent)]" />
-      <span>
-        {label}
-        {note ? <span className="block text-[12px] text-ink-soft">{note}</span> : null}
-      </span>
-    </label>
-  );
-}
-
-export function FakeRadio({ name, label, checked, note }: { name: string; label: string; checked?: boolean; note?: string }) {
-  return (
-    <label className="flex items-start gap-2.5 text-[14px]">
-      <input type="radio" name={name} defaultChecked={checked} className="mt-0.5 size-4 accent-[var(--accent)]" />
-      <span>
-        {label}
-        {note ? <span className="block text-[12px] text-ink-soft">{note}</span> : null}
-      </span>
-    </label>
-  );
-}
-
 export function KeyValues({ items }: { items: [string, ReactNode][] }) {
   return (
     <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-2">

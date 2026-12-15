@@ -25,4 +25,3 @@ export const PERMITS = [
   { no: "BP-2025-00412", business: "Nena's Sari-Sari Store", type: "Retail", barangay: "Banay-Banay", owner: "Elena Mercado", released: "Jan 14, 2025", valid: "Dec 31, 2025", active: false },
 ];
 
-export const OFFICES = ["Zoning", "Fire (BFP)", "Sanitary / Health", "Barangay"];

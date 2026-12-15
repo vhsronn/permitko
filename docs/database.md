@@ -13,6 +13,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0005_document_review.sql` | The BPLO admin's document check: only during document review, remarks required to reject |
 | `supabase/migrations/0006_office_forwarding.sql` | Forwarding to every active office that covers the business type, only once every document is accepted |
 | `supabase/migrations/0007_office_results.sql` | Reviewing office results: only while the application is with the offices, with the inspection date, remarks required to return |
+| `supabase/migrations/0008_approval.sql` | Final approval only when every reviewing office approved |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -67,6 +68,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - Documents are accepted or rejected only while the application is under document review, and a rejection needs remarks.
 - An application is forwarded only when every document is accepted. It goes to every active reviewing office that covers its business type (an office with no business types covers all). On a resubmission, offices that returned it review it again.
 - Office staff record Approved or Returned with the inspection date (not in the future) for their own office only, and only while the application is with the offices. Returning needs remarks.
+- The BPLO approves an application only when every reviewing office approved it. If any office returned it, the BPLO returns it to the owner with remarks instead.
 - Every status change is written to the status history and sends the owner a notification.
 - Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.
 - Changes to fees, requirements, offices, payments, permits and user roles are written to the audit log.

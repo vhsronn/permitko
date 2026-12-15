@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../../../_components/page-heading";
 import { PageLoading } from "../../../_components/page-loading";
+import { DecisionPanel } from "./decision-panel";
 import { DocumentDecision } from "./document-decision";
 import { ForwardPanel } from "./forward-panel";
 import { StartReview } from "./start-review";
@@ -65,6 +66,18 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
   ]);
   const reviews = ((reviewRows ?? []) as unknown as Review[]).sort((x, y) => (x.reviewing_offices?.office_name ?? "").localeCompare(y.reviewing_offices?.office_name ?? ""));
   const done = reviews.filter((r) => r.result !== "pending").length;
+  const officeReturned = reviews.filter((r) => r.result === "returned");
+  const deciding = checking || app.status === "for_office_review";
+  const allApproved = reviews.length > 0 && reviews.every((r) => r.result === "approved");
+  const approveNote = allApproved
+    ? "Every reviewing office approved. Approving tells the owner, and the fees are assessed next."
+    : officeReturned.length
+      ? "An office returned this application, so it cannot be approved. Return it to the owner with remarks."
+      : `Approve once every office has recorded its result. ${reviews.length - done} still ${reviews.length - done === 1 ? "has" : "have"} not.`;
+  const suggestedRemarks = [
+    ...checklist.filter((c) => c.document?.status === "rejected").map((c) => `${c.name}: ${c.document!.remarks}`),
+    ...officeReturned.map((r) => `${r.reviewing_offices?.office_name}: ${r.remarks}`),
+  ].join("\n");
   const signed = await Promise.all(
     checklist.map(async (c) => c.document ? (await supabase.storage.from("documents").createSignedUrl(c.document.filePath, 600)).data?.signedUrl ?? null : null),
   );
@@ -80,6 +93,7 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
       </PageHeading>
 
       {app.status === "returned" ? <Alert tone="bad" title="Returned to the owner">{app.remarks}</Alert> : null}
+      {app.status === "approved" ? <Alert tone="ok" title="Approved">Every reviewing office approved this application. The owner has been told, and the fees are assessed next.</Alert> : null}
       {app.status === "submitted" ? <StartReview applicationId={app.id} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -172,6 +186,15 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {deciding ? (
+        <DecisionPanel
+          applicationId={app.id}
+          canApprove={app.status === "for_office_review" ? allApproved : null}
+          approveNote={approveNote}
+          suggestedRemarks={suggestedRemarks}
+        />
       ) : null}
     </>
   );

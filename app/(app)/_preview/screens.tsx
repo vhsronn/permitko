@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { StatusChip } from "@/components/ui/status-chip";
 import { LogoMark } from "@/components/logo";
 import {
-  DataTable, FakeButton, FakeCheck, FakeForm, FakeInput, FakeRadio, FakeSelect, FakeTextarea,
+  DataTable, FakeButton, FakeForm, FakeInput, FakeSelect,
   KeyValues, Panel, Stats, Tag, Two, peso,
 } from "./kit";
-import { APPS, FEES, FEE_TOTAL, OFFICES, PERMITS } from "./sample";
+import { APPS, FEES, FEE_TOTAL, PERMITS } from "./sample";
 
 export type Area = "owner" | "admin" | "office";
 export type Screen = { title: string; subtitle: string; plannedFor: string; actions?: ReactNode; body: () => ReactNode };
@@ -101,50 +101,6 @@ const office: Record<string, Screen> = {};
 // ---------- BPLO admin ----------
 
 const admin: Record<string, Screen> = {
-  "review-application": {
-    title: "Review application",
-    subtitle: "BPLO-2026-00018 · Cabuyao Print Hub · New application",
-    plannedFor: "Sprint 3 (PK-14, PK-15, PK-17)",
-    body: () => (
-      <>
-        <Panel title="Business and owner" aside={<StatusChip status="under_document_review" />}>
-          <KeyValues items={[
-            ["Business name", "Cabuyao Print Hub"], ["Business type", "Services"],
-            ["Address", "Unit 3, J.P. Rizal St., Brgy. Mamatid"], ["Capital", peso(250000)],
-            ["Owner", "Andrea Villanueva"], ["Submitted", "Dec 13, 2026"],
-          ]} />
-        </Panel>
-        <Panel title="Documents">
-          <DataTable
-            head={["Requirement", "File", "Status", ""]}
-            rows={[
-              ["DTI business name registration", "dti-certificate.pdf", <Tag key="s" tone="ok">Accepted</Tag>, ""],
-              ["Barangay business clearance", "brgy-clearance.pdf", <Tag key="s" tone="ok">Accepted</Tag>, ""],
-              ["Contract of lease or land title", "lease-contract.pdf", <Tag key="s" tone="info">Waiting for check</Tag>, <div key="a" className="flex gap-2"><FakeButton kind="secondary">Accept</FakeButton><FakeButton kind="danger">Reject</FakeButton></div>],
-              ["Community tax certificate (cedula)", "cedula-2026.jpg", <Tag key="s" tone="info">Waiting for check</Tag>, <div key="a" className="flex gap-2"><FakeButton kind="secondary">Accept</FakeButton><FakeButton kind="danger">Reject</FakeButton></div>],
-              ["Fire extinguisher service certificate", "fe-service.pdf", <Tag key="s" tone="ok">Accepted</Tag>, ""],
-            ]}
-          />
-        </Panel>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Panel title="Forward to reviewing offices">
-            <FakeForm>
-              {OFFICES.map((o) => <FakeCheck key={o} label={o} checked={o !== "Sanitary / Health"} note={o === "Sanitary / Health" ? "Not needed for Services" : undefined} />)}
-              <div><FakeButton>Forward for inspection</FakeButton></div>
-            </FakeForm>
-          </Panel>
-          <Panel title="Decision">
-            <FakeForm>
-              <FakeRadio name="decision" label="Approve and assess fees" note="Available when every office has approved." />
-              <FakeRadio name="decision" label="Return to the owner" checked />
-              <FakeTextarea label="Remarks for the owner" value="Please upload a clearer copy of your cedula." />
-              <div><FakeButton kind="danger">Return application</FakeButton></div>
-            </FakeForm>
-          </Panel>
-        </div>
-      </>
-    ),
-  },
   payments: {
     title: "Payments",
     subtitle: "Record payments made at the City Treasurer's Office and issue receipts.",
@@ -349,6 +305,6 @@ export const SCREENS: Record<Area, Record<string, Screen>> = { owner, admin, off
 // because they are not sidebar pages in the finished system.
 export const EXTRA: Record<Area, { label: string; slug: string }[]> = {
   owner: [],
-  admin: [{ label: "Review an application", slug: "review-application" }],
+  admin: [],
   office: [],
 };
