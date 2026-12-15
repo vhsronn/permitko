@@ -96,5 +96,36 @@ const docRow = (p, name) => p.locator('li', { has: p.getByText(name, { exact: tr
   log(await seen(p.getByText('Santos Printing Services')), 'the Fire (BFP) inspector sees it in their assigned inspections');
   await ctx.close();
 
+  // ---------- PK-16: reviewing office evaluation results ----------
+  const fireReview = sql(`select r.id from office_reviews r join reviewing_offices o on o.id=r.office_id where application_id='${appId}' and o.office_name='Fire (BFP)'`);
+  const zoningReview = sql(`select r.id from office_reviews r join reviewing_offices o on o.id=r.office_id where application_id='${appId}' and o.office_name='Zoning'`);
+  ({ ctx, p } = await signIn(b, 'ana@example.com'));
+  await p.getByRole('link', { name: 'Santos Printing Services' }).click(); await p.waitForURL(`**/office/inspections/${fireReview}`);
+  log(await seen(p.getByRole('heading', { name: 'Santos Printing Services' })) && await seen(p.getByText('Waiting for inspection')), 'the inspector opens the assigned inspection');
+  const docLink = await p.locator('a[href*="token="]').first().getAttribute('href');
+  log(docLink && (await fetch(docLink)).status === 200, 'the inspector can open the uploaded documents');
+  await p.getByLabel(/^Returned/).check();
+  await p.getByRole('button', { name: 'Save result' }).click();
+  log(await seen(p.getByText('Say what the owner must fix before your office can approve.')), 'a return without remarks is refused');
+  log(await p.getByLabel(/^Returned/).isChecked(), 'the choice is kept after the error');
+  log(asUser('ana@example.com', `update office_reviews set result='approved', inspection_date=current_date + 5 where id='${fireReview}'`).includes('cannot be in the future'), 'the database refuses a future inspection date');
+  log(asUser('ana@example.com', `update office_reviews set result='approved', inspection_date=current_date where id='${zoningReview}'`) === '' && sql(`select result from office_reviews where id='${zoningReview}'`) === 'pending', "an inspector can't record another office's result");
+  await p.getByLabel(/^Approved/).check();
+  await p.getByLabel('Remarks', { exact: true }).fill('Two serviced extinguishers and a marked exit. Passed.');
+  await p.getByRole('button', { name: 'Save result' }).click(); await p.waitForURL('**?saved=1');
+  log(sql(`select r.result||' '||u.email||' '||(r.reviewed_at is not null) from office_reviews r join auth.users u on u.id=r.reviewer_id where r.id='${fireReview}'`) === 'approved ana@example.com true', 'the result is saved with the inspector and the time');
+  log(await seen(p.getByText('Result saved.')), 'the inspector sees that it is saved');
+  await p.getByRole('link', { name: 'Completed inspections' }).first().click(); await p.waitForURL('**/office/completed');
+  log(await seen(p.getByText('Two serviced extinguishers')) && await seen(p.getByText('Approved', { exact: true })), 'it is listed under Completed inspections');
+  await p.goto(BASE + '/office');
+  log(await seen(p.getByText('Nothing to inspect')), 'it leaves the assigned list');
+  await p.goto(`${BASE}/office/inspections/${zoningReview}`);
+  log(await seen(p.getByText('This page is not available')), "an inspector can't open another office's inspection");
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${appId}`);
+  log(await seen(p.getByText('1 of 3 offices have recorded their result.')) && await seen(p.getByText('Two serviced extinguishers')), 'the admin sees the office result');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

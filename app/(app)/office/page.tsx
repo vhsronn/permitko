@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +36,7 @@ async function OfficeHomeContent() {
                 const a = r.applications as unknown as { application_no: string; businesses: { business_name: string; barangay: string } | null } | null;
                 return (
                   <tr key={r.id} className="border-t border-line first:border-t-0">
-                    <td className="px-4 py-3"><span className="font-semibold">{a?.businesses?.business_name}</span><br /><span className="text-[12px] text-ink-soft">Brgy. {a?.businesses?.barangay}</span></td>
+                    <td className="px-4 py-3"><Link href={`/office/inspections/${r.id}`} className="font-semibold text-accent">{a?.businesses?.business_name}</Link><br /><span className="text-[12px] text-ink-soft">Brgy. {a?.businesses?.barangay}</span></td>
                     <td className="tabular px-4 py-3">{a?.application_no}</td>
                     <td className="px-4 py-3">{r.inspection_date ?? "Not scheduled"}</td>
                   </tr>

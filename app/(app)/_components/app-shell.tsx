@@ -24,7 +24,7 @@ const NAV: Record<Role, NavGroup[]> = {
     ] },
   ],
   office_staff: [{ items: [
-    { label: "Assigned inspections", href: "/office" }, { label: "Completed inspections" },
+    { label: "Assigned inspections", href: "/office" }, { label: "Completed inspections", href: "/office/completed" },
   ] }],
 };
 
