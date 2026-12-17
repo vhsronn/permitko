@@ -86,4 +86,4 @@ DRAFT, SUBMITTED, UNDER_DOCUMENT_REVIEW, FOR_OFFICE_REVIEW, RETURNED, APPROVED, 
 
 ## Use of AI assistance
 
-We used Claude (Anthropic) as an AI coding assistant for parts of this project, including code, tests, documentation, diagrams and the UI design. The team decided what to build, reviewed each change before merging it, tested the system with every user role and is responsible for the final result. Commits with a `Co-Authored-By: Claude` line, and the one commit authored by Claude, were made with that assistance.
+We used Claude (Anthropic) as an AI coding assistant for parts of this project, including code, tests, documentation, diagrams and the UI design. The team decided what to build, reviewed each change before merging it, tested the system with every user role and is responsible for the final result. Early commits carry a `Co-Authored-By: Claude` line and one is authored by Claude; from December 13 on, commits no longer carry that line, but the assistance continued in the same way.
