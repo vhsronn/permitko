@@ -83,3 +83,7 @@ PermitKo has three kinds of users. BPLO staff and the administrator are one role
 ## Status lifecycle
 
 DRAFT, SUBMITTED, UNDER_DOCUMENT_REVIEW, FOR_OFFICE_REVIEW, RETURNED, APPROVED, FOR_PAYMENT, PAID, RELEASED
+
+## Use of AI assistance
+
+We used Claude (Anthropic) as an AI coding assistant for parts of this project, including code, tests, documentation, diagrams and the UI design. The team decided what to build, reviewed each change before merging it, tested the system with every user role and is responsible for the final result. Early commits carry a `Co-Authored-By: Claude` line and one is authored by Claude; from December 13 on, commits no longer carry that line, but the assistance continued in the same way.
