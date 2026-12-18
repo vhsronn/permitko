@@ -16,6 +16,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0008_approval.sql` | Final approval only when every reviewing office approved |
 | `supabase/migrations/0009_resubmission.sql` | Resubmitting a returned application only after every rejected document is replaced |
 | `supabase/migrations/0010_notification_email.sql` | Email copies of notifications: records when each one was emailed |
+| `supabase/migrations/0011_inactive_requirements.sql` | Fix: documents of turned-off requirements no longer block forwarding or resubmission |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -66,7 +67,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - Only the applicant submits or resubmits. Every other step is done by a BPLO admin.
 - An application cannot be submitted until every required document for its type (new or renewal) and business type is uploaded.
 - The application number (`BPLO-2026-00001`) is created on the first submit and kept on resubmit.
-- A returned application can be resubmitted only after every rejected document is replaced. Documents accepted before stay accepted.
+- A returned application can be resubmitted only after every rejected document is replaced. Documents accepted before stay accepted. A document whose requirement the BPLO has turned off no longer counts, for resubmitting or forwarding.
 - Returning an application needs remarks for the owner.
 - Documents are accepted or rejected only while the application is under document review, and a rejection needs remarks.
 - An application is forwarded only when every document is accepted. It goes to every active reviewing office that covers its business type (an office with no business types covers all). On a resubmission, offices that returned it review it again.
