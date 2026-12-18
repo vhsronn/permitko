@@ -22,7 +22,7 @@ const NAV: Record<Role, NavGroup[]> = {
     ] },
     { title: "Settings", items: [
       { label: "User accounts" }, { label: "Required documents" }, { label: "Fees and tax rates" },
-      { label: "Reviewing offices" }, { label: "Activity log" },
+      { label: "Reviewing offices", href: "/admin/offices" }, { label: "Activity log" },
     ] },
   ],
   office_staff: [{ items: [
