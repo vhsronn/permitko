@@ -21,7 +21,6 @@ const NAV: Record<Role, NavGroup[]> = {
       { label: "Payments" }, { label: "Released permits" }, { label: "Business records" }, { label: "Reports" },
     ] },
     { title: "Settings", items: [
-      { label: "User accounts" }, { label: "Required documents" }, { label: "Fees and tax rates" },
       { label: "User accounts" }, { label: "Required documents", href: "/admin/requirements" }, { label: "Fees and tax rates" },
       { label: "Reviewing offices", href: "/admin/offices" }, { label: "Activity log", href: "/admin/activity-log" },
     ] },
