@@ -202,5 +202,19 @@ const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%
   log(sql(`select string_agg(new_status::text, '>' order by id) from status_history where application_id='${appId}'`).endsWith('returned>submitted>under_document_review>for_office_review>approved'), 'the status history shows the whole second round');
   await ctx.close();
 
+  // ---------- A requirement turned off after its document was rejected ----------
+  // Its document is no longer on any checklist, so it must not block resubmitting or forwarding.
+  const lito = sql(`select id from auth.users where email='lito@example.com'`);
+  const shop = sql(`insert into businesses (owner_id, business_name, business_type, address, barangay, capital_investment) values ('${lito}', 'Reyes Hardware', 'Retail', 'Rizal St.', 'Sala', 50000) returning id`).split('\n')[0];
+  const edge = sql(`insert into applications (business_id, applicant_id, application_type) values ('${shop}', '${lito}', 'new') returning id`).split('\n')[0];
+  sql(`insert into application_documents (application_id, requirement_id, file_name, file_path, file_type) select '${edge}', r.id, r.name||'.pdf', 'test/'||r.id, 'application/pdf' from requirements r where r.is_active and r.is_required and 'new'=any(r.applies_to) and cardinality(r.business_types)=0`);
+  sql(`update applications set status='submitted' where id='${edge}'`); sql(`update applications set status='under_document_review' where id='${edge}'`);
+  sql(`update application_documents set verification_status='rejected', verifier_remarks='Blurry' where application_id='${edge}' and requirement_id=(select id from requirements where name like 'Community%')`);
+  sql(`update applications set status='returned', remarks='Replace the cedula.' where id='${edge}'`);
+  sql(`update requirements set is_active=false where name like 'Community%'`);
+  log(asUser('lito@example.com', `update applications set status='submitted' where id='${edge}'`) === '', 'an owner can resubmit when the rejected document is no longer required');
+  log(asUser('jose@example.com', `update applications set status='under_document_review' where id='${edge}'; update application_documents d set verification_status='accepted' from requirements r where r.id=d.requirement_id and r.is_active and d.application_id='${edge}'; select forward_to_offices('${edge}')`) === '', 'the admin can forward it without the turned-off document');
+  sql(`update requirements set is_active=true where name like 'Community%'`);
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { StatusChip } from "@/components/ui/status-chip";
 import { EDITABLE, getChecklist } from "@/lib/applications";
 import { getCurrentProfile } from "@/lib/auth";
-import { formatDate, statusLabel } from "@/lib/format";
+import { formatDate, formatDateTime, statusLabel } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../../../_components/page-heading";
 import { PageLoading } from "../../../_components/page-loading";
@@ -35,6 +35,12 @@ async function ApplicationContent({ params, searchParams }: {
   const business = app.businesses as unknown as { business_name: string; business_type: string; barangay: string; address: string };
   const previous = app.permits as unknown as { permit_no: string; expiry_date: string } | null;
   const checklist = await getChecklist(supabase, { id: app.id, application_type: app.application_type, business_type: business.business_type });
+  const { data: historyData } = await supabase
+    .from("status_history")
+    .select("id, old_status, new_status, remarks, changed_at")
+    .eq("application_id", id)
+    .order("changed_at", { ascending: false });
+  const history = (historyData ?? []) as { id: number; old_status: string | null; new_status: string; remarks: string | null; changed_at: string }[];
   const editable = EDITABLE.includes(app.status);
   const missing = checklist.filter((c) => c.required && !c.document).length;
   const rejected = checklist.filter((c) => c.document?.status === "rejected").length;
@@ -124,6 +130,29 @@ async function ApplicationContent({ params, searchParams }: {
       </section>
 
       {editable ? <SubmitForm applicationId={app.id} missing={missing} rejected={rejected} resubmit={app.status === "returned"} /> : null}
+
+      <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
+        <h2 className="text-[19px] font-semibold">Status history</h2>
+        {history.length > 0 ? (
+          <ol className="flex flex-col">
+            {history.map((h, i) => (
+              <li key={h.id} className="relative flex gap-4 pb-5 last:pb-0">
+                {i < history.length - 1 ? <span aria-hidden="true" className="absolute left-[5px] top-4 bottom-0 w-px bg-line-strong" /> : null}
+                <span aria-hidden="true" className="relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 border-accent bg-surface" />
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <StatusChip status={h.new_status} />
+                    <time dateTime={h.changed_at} className="tabular text-[13px] text-ink-soft">{formatDateTime(h.changed_at)}</time>
+                  </div>
+                  {h.remarks ? <p className="text-[13px] text-muted">{h.remarks}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-[14px] text-ink-soft">No status changes yet.</p>
+        )}
+      </section>
     </>
   );
 }
