@@ -14,60 +14,60 @@ Five sprints of 2 days each, starting December 9, 2026 and ending December 18, 2
 
 Dec 09 to Dec 10, 2026
 
-- [ ] PK-01: Repository, branches, and README
-- [ ] PK-02: Tech stack and development environment setup
-- [ ] PK-03: Database schema from the class diagram
-- [ ] PK-04: Database migrations and seed data
-- [ ] PK-05: Account registration with email verification
-- [ ] PK-06: Login, logout, and role-based access
+- [x] PK-01: Repository, branches, and README
+- [x] PK-02: Tech stack and development environment setup
+- [x] PK-03: Database schema from the class diagram
+- [x] PK-04: Database migrations and seed data
+- [x] PK-05: Account registration with email verification
+- [x] PK-06: Login, logout, and role-based access
 - [ ] PK-07: Wireframes for core screens
 
 ## Sprint 2: Business profiles and online application
 
 Dec 11 to Dec 12, 2026
 
-- [ ] PK-08: Business profile management
-- [ ] PK-09: New business permit application form
-- [ ] PK-10: Permit renewal prefilled from the previous permit
-- [ ] PK-11: Requirements checklist by application and business type
-- [ ] PK-12: Requirement document upload
-- [ ] PK-13: Draft saving, submission, and application number
+- [x] PK-08: Business profile management
+- [x] PK-09: New business permit application form
+- [x] PK-10: Permit renewal prefilled from the previous permit
+- [x] PK-11: Requirements checklist by application and business type
+- [x] PK-12: Requirement document upload
+- [x] PK-13: Draft saving, submission, and application number
 
 ## Sprint 3: Processing, review and tracking
 
 Dec 13 to Dec 14, 2026
 
-- [ ] PK-14: Application review and document verification
-- [ ] PK-15: Forwarding to reviewing offices
-- [ ] PK-16: Reviewing office evaluation results
-- [ ] PK-17: Approval and return with remarks
-- [ ] PK-18: Resubmission of returned applications
-- [ ] PK-19: Application status tracking and history
-- [ ] PK-20: In-app and email notifications
+- [x] PK-14: Application review and document verification
+- [x] PK-15: Forwarding to reviewing offices
+- [x] PK-16: Reviewing office evaluation results
+- [x] PK-17: Approval and return with remarks
+- [x] PK-18: Resubmission of returned applications
+- [x] PK-19: Application status tracking and history
+- [x] PK-20: In-app and email notifications
 
 ## Sprint 4: Assessment, payment and permit release
 
 Dec 15 to Dec 16, 2026
 
-- [ ] PK-21: Fee and tax computation from fee rates
-- [ ] PK-22: Assessed fees view
-- [ ] PK-23: Payment recording with amount validation
-- [ ] PK-24: Receipt generation
-- [ ] PK-25: Permit generation and release
-- [ ] PK-26: Receipt and permit view and print
+- [x] PK-21: Fee and tax computation from fee rates
+- [x] PK-22: Assessed fees view
+- [x] PK-23: Payment recording with amount validation
+- [x] PK-24: Receipt generation
+- [x] PK-25: Permit generation and release
+- [x] PK-26: Receipt and permit view and print
 
 ## Sprint 5: Administration, reports, testing and release
 
 Dec 17 to Dec 18, 2026
 
-- [ ] PK-27: User account and role management
-- [ ] PK-28: Required documents management
-- [ ] PK-29: Fee and tax rate settings
-- [ ] PK-30: Reviewing office management
-- [ ] PK-31: Audit log viewer
-- [ ] PK-32: Reports with date filters and PDF export
-- [ ] PK-33: System testing and bug fixes
-- [ ] PK-34: Deployment and final documentation
+- [x] PK-27: User account and role management
+- [x] PK-28: Required documents management
+- [x] PK-29: Fee and tax rate settings
+- [x] PK-30: Reviewing office management
+- [x] PK-31: Audit log viewer
+- [x] PK-32: Reports with date filters and PDF export
+- [x] PK-33: System testing and bug fixes
+- [x] PK-34: Deployment and final documentation
 
 ## Labels
 
