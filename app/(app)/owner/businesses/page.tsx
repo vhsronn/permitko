@@ -16,7 +16,8 @@ const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP"
 
 async function BusinessesContent({ searchParams }: { searchParams: PageProps<"/owner/businesses">["searchParams"] }) {
   const { saved } = await searchParams;
-  const profile = (await getCurrentProfile())!;
+  const profile = await getCurrentProfile();
+  if (!profile) return null; // signed out or deactivated: the layout redirects
   const supabase = await createClient();
   const [{ data: businesses }, { data: me }] = await Promise.all([
     supabase.from("businesses").select(BUSINESS_COLUMNS).order("created_at"),

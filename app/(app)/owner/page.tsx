@@ -12,7 +12,8 @@ import { PageLoading } from "../_components/page-loading";
 export const metadata: Metadata = { title: "Dashboard" };
 
 async function OwnerHomeContent() {
-  const profile = (await getCurrentProfile())!;
+  const profile = await getCurrentProfile();
+  if (!profile) return null; // signed out or deactivated: the layout redirects
   const supabase = await createClient();
   const { data: apps } = await supabase
     .from("applications")

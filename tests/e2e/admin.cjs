@@ -72,5 +72,30 @@ async function signIn(b, email, password = 'Permit2026') {
   await ctx.close();
   sql(`update profiles set is_active=true where id in ('${ana}', (select id from auth.users where email='carlo@example.com'))`);
 
+  // ---------- PK-29: fee and tax rate settings ----------
+  const year = Number(sql(`select extract(year from now() at time zone 'Asia/Manila')`));
+  ({ ctx, p } = await signIn(b, 'jose@example.com')); await p.waitForURL(/\/admin/);
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Fees and tax rates' }).click(); await p.waitForURL('**/admin/fees');
+  await p.locator('tbody tr').first().waitFor();
+  log(await p.locator('tbody tr').count() === Number(sql(`select count(*) from fee_rates where effective_year=${year}`)), `the page lists the ${year} rates`);
+  await p.getByRole('link', { name: 'Add fee rate' }).click(); await p.waitForURL('**/admin/fees/new**');
+  const fill = async (name, rate) => { await p.locator('#fee_name').fill(name); await p.locator('#rate_value').fill(rate); await p.getByRole('button', { name: 'Save fee rate' }).click(); };
+  await p.getByLabel(/^Business tax/).check(); await fill('Business tax', '150');
+  log(await seen(p.getByText('A percent cannot be more than 100.')), 'a percent above 100 is refused');
+  await p.getByLabel(/^Fixed amount/).check(); await p.locator('#min_amount').fill('500'); await p.locator('#max_amount').fill('100'); await fill('Signboard fee', '150');
+  log(await seen(p.getByText('The maximum must be at least the minimum.')), 'a maximum below the minimum is refused');
+  await p.locator('#min_amount').fill(''); await p.locator('#max_amount').fill(''); await fill('Garbage fee', '400');
+  log(await seen(p.getByText(`Garbage fee already has an active rate for every business type in ${year}`)), 'a second active rate for the same fee and year is refused');
+  await p.getByLabel(/^Fixed amount/).check(); await fill('Signboard fee', '150'); await p.waitForURL(/saved=1/);
+  log(sql(`select fee_type||' '||rate_value from fee_rates where fee_name='Signboard fee'`) === 'fixed 150.0000', 'a new fixed fee is added');
+  await p.locator('tr', { hasText: 'Garbage fee' }).getByRole('link', { name: 'Edit' }).click(); await p.waitForURL(/\/admin\/fees\/[0-9a-f-]{36}$/);
+  await p.locator('#rate_value:visible').fill('350'); await p.getByRole('button', { name: 'Save fee rate' }).click(); await p.waitForURL(/saved=1/);
+  log(sql(`select rate_value from fee_rates where fee_name='Garbage fee' and effective_year=${year}`) === '350.0000', 'an existing rate is edited');
+  log(sql(`select count(*) from audit_logs where entity='fee_rates' and action='update'`) !== '0', 'rate changes are in the activity log');
+  await p.getByRole('button', { name: `Copy ${year} rates to ${year + 1}` }).click(); await p.waitForURL(/copied=/);
+  log(sql(`select count(*) from fee_rates where effective_year=${year + 1}`) === sql(`select count(*) from fee_rates where effective_year=${year} and is_active`), `the ${year} rates are copied to ${year + 1}`);
+  log(asUser('maria@example.com', `update fee_rates set rate_value=0`) === '' && sql(`select count(*) from fee_rates where rate_value=0`) === '0', "an owner can't change fee rates");
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

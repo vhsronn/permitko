@@ -154,7 +154,8 @@ export async function recordPayment(_prev: PaymentState, form: FormData): Promis
 
   const supabase = await adminClient();
   if (!supabase) return { error: "Only a BPLO admin can record payments.", values };
-  const profile = (await getCurrentProfile())!;
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: "Sign in again to record the payment.", values };
   const { error } = await supabase.from("payments").insert({
     application_id: id, or_number: orNumber, amount_paid: amount, payment_date: date,
     payment_channel: channel || "City Treasurer's Office", recorded_by: profile.id,
