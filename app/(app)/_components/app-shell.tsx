@@ -18,7 +18,7 @@ const NAV: Record<Role, NavGroup[]> = {
   bplo_admin: [
     { items: [
       { label: "Application queue", href: "/admin" },
-      { label: "Payments", href: "/admin/payments" }, { label: "Released permits", href: "/admin/permits" }, { label: "Business records" }, { label: "Reports" },
+      { label: "Payments", href: "/admin/payments" }, { label: "Released permits", href: "/admin/permits" }, { label: "Business records" }, { label: "Reports", href: "/admin/reports" },
     ] },
     { title: "Settings", items: [
       { label: "User accounts", href: "/admin/users" }, { label: "Required documents", href: "/admin/requirements" }, { label: "Fees and tax rates", href: "/admin/fees" },

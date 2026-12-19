@@ -23,6 +23,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0015_permit_release.sql` | Permit release: unique permit and reference numbers, valid until December 31, older permits expire |
 | `supabase/migrations/0016_user_management.sql` | User accounts: the admin's account list with emails, and safety rules for role changes |
 | `supabase/migrations/0017_fee_rate_rules.sql` | Fee rate validation, one active rate per fee, business type and year, and copying a year's rates |
+| `supabase/migrations/0018_reports.sql` | Report numbers for a date range: applications, businesses, collections and processing time |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
