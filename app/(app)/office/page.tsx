@@ -9,7 +9,8 @@ import { PageLoading } from "../_components/page-loading";
 export const metadata: Metadata = { title: "Assigned inspections" };
 
 async function OfficeHomeContent() {
-  const profile = (await getCurrentProfile())!;
+  const profile = await getCurrentProfile();
+  if (!profile) return null; // signed out or deactivated: the layout redirects
   const supabase = await createClient();
   const { data: reviews } = await supabase
     .from("office_reviews")

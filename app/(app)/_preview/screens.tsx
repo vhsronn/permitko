@@ -86,28 +86,6 @@ const admin: Record<string, Screen> = {
       />
     ),
   },
-  "fees-and-tax-rates": {
-    title: "Fees and tax rates",
-    subtitle: "The rates used to compute each application's assessment.",
-    plannedFor: "Sprint 5 (PK-29)",
-    actions: <FakeButton>Add fee</FakeButton>,
-    body: () => (
-      <>
-        <FakeForm>
-          <div className="max-w-[220px]"><FakeSelect label="Year" value="2026" options={["2026", "2025"]} /></div>
-        </FakeForm>
-        <DataTable
-          head={["Fee", "Computed as", "Business type", "Rate", "Status"]} align={["left", "left", "left", "right", "left"]}
-          rows={[
-            ["Mayor's permit fee", "Fixed amount", "All", peso(1500)], ["Business tax", "Percent of capital", "Services", "0.70%"],
-            ["Business tax", "Percent of gross sales", "Retail", "1.00%"], ["Garbage fee", "Fixed amount", "All", peso(300)],
-            ["Sanitary inspection fee", "Fixed amount", "All", peso(200)], ["Barangay clearance fee", "Fixed amount", "All", peso(500)],
-            ["Fire safety inspection fee", "Percent of the other fees", "All", "15.00%"],
-          ].map(([n, c, t, r]) => [<span key="n" className="font-semibold">{n}</span>, c, t, <span key="r" className="tabular whitespace-nowrap">{r}</span>, <Tag key="s" tone="ok">Active</Tag>])}
-        />
-      </>
-    ),
-  },
   "reviewing-offices": {
     title: "Reviewing offices",
     subtitle: "Offices that inspect applications before a permit is released.",

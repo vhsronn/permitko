@@ -22,6 +22,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0014_receipts.sql` | A receipt (RCPT-2026-00001) for every payment, and the change to Paid |
 | `supabase/migrations/0015_permit_release.sql` | Permit release: unique permit and reference numbers, valid until December 31, older permits expire |
 | `supabase/migrations/0016_user_management.sql` | User accounts: the admin's account list with emails, and safety rules for role changes |
+| `supabase/migrations/0017_fee_rate_rules.sql` | Fee rate validation, one active rate per fee, business type and year, and copying a year's rates |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -78,6 +79,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - An application is forwarded only when every document is accepted. It goes to every active reviewing office that covers its business type (an office with no business types covers all). On a resubmission, offices that returned it review it again.
 - Office staff record Approved or Returned with the inspection date (not in the future) for their own office only, and only while the application is with the offices. Returning needs remarks.
 - Fees are assessed only after approval, from the active fee rates of the current year that cover the business type. Fixed fees are the rate's amount. Business tax is a percent of the declared capital (new) or last year's gross sales (renewal). A percent-of-fees rate is taken of all the other fees. Minimum and maximum amounts are applied, and amounts are rounded to the centavo. Assessing moves the application to For payment.
+- A fee rate needs a name, a rate of 0 or more (at most 100 for percents), a minimum no larger than its maximum, and a year. Each fee has at most one active rate per business type and year.
 - A payment is recorded only for an application that is For payment. The amount must equal the assessed total, the OR number is required and unique, and the payment date cannot be in the future. One payment per application, and a recorded payment cannot be changed or removed.
 - Recording a payment issues a receipt with a unique number (RCPT-2026-00001) and moves the application to Paid, in the same step. Receipts are made only by the system and never changed.
 - A permit is released only after payment. It gets a unique permit number (BP-2026-00001) and reference number, is valid until December 31 of the year it is issued, and its numbers and dates never change. Releasing it moves the application to Released and expires the business's older permits.

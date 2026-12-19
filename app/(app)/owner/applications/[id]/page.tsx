@@ -27,7 +27,8 @@ async function ApplicationContent({ params, searchParams }: {
   params: PageProps<"/owner/applications/[id]">["params"]; searchParams: PageProps<"/owner/applications/[id]">["searchParams"];
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const profile = (await getCurrentProfile())!;
+  const profile = await getCurrentProfile();
+  if (!profile) return null; // signed out or deactivated: the layout redirects
   const supabase = await createClient();
   const { data: app } = await supabase
     .from("applications")
