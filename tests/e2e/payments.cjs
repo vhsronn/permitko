@@ -139,5 +139,39 @@ const total = id => sql(`select total_amount from assessments where application_
   log(await seen(p.getByRole('heading', { name: 'Your permit is released' })) && await seen(p.getByText(permitOf(printing).split(' ')[0])), 'the owner sees the released permit');
   await ctx.close();
 
+  // ---------- PK-26: receipt and permit view and print ----------
+  const permitId = sql(`select id from permits where application_id='${printing}'`);
+  const permitNo = sql(`select permit_no from permits where id='${permitId}'`);
+  const receiptId = sql(`select r.id from receipts r join payments p on p.id=r.payment_id where p.application_id='${printing}'`);
+  ({ ctx, p } = await signIn(b, 'maria@example.com'));
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Permits' }).click(); await p.waitForURL('**/owner/permits');
+  log(await seen(p.getByRole('cell', { name: permitNo })) && await seen(p.getByRole('cell', { name: 'BP-2026-00122' })), 'the owner Permits page lists their permits, current and old');
+  await p.locator('tr', { has: p.getByText(permitNo) }).getByRole('link', { name: 'View and print' }).click(); await p.waitForURL(`**/owner/permits/${permitId}`);
+  log(await seen(p.getByRole('heading', { name: "Mayor's Permit" })) && await seen(p.getByText('Santos Printing Services')) && await seen(p.getByText(`December 31, ${year}`, { exact: false }).or(p.getByText(`Dec 31, ${year}`))), 'the permit shows the business, its number and the validity');
+  await p.evaluate(() => { window.__printed = false; window.print = () => { window.__printed = true; }; });
+  await p.getByRole('button', { name: 'Print permit' }).click();
+  log(await p.evaluate(() => window.__printed), 'Print permit opens the print dialog');
+  await p.emulateMedia({ media: 'print' });
+  log(!(await p.getByRole('navigation', { name: 'Main' }).isVisible()) && !(await p.getByRole('button', { name: 'Print permit' }).isVisible()) && await p.getByRole('heading', { name: "Mayor's Permit" }).isVisible(), 'only the permit is printed, without the sidebar or buttons');
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'permitko-permit-print.png'), fullPage: true });
+  await p.emulateMedia({ media: 'screen' });
+  await p.goto(`${BASE}/owner/receipts/${receiptId}`);
+  log(await seen(p.getByRole('heading', { name: 'Payment receipt' })) && await seen(p.getByText('2026-0451287')) && await seen(p.getByText('₱5,692.50')), 'the receipt shows the receipt and OR numbers and the total paid');
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'permitko-receipt.png'), fullPage: true });
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'lito@example.com'));
+  await p.goto(`${BASE}/owner/permits/${permitId}`);
+  log(await seen(p.getByText('This page is not available')), "another owner can't open someone else's permit");
+  await p.goto(`${BASE}/owner/receipts/${receiptId}`);
+  log(await seen(p.getByText('This page is not available')), "another owner can't open someone else's receipt");
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${printing}`);
+  await p.getByRole('link', { name: 'View and print the permit' }).click(); await p.waitForURL(`**/admin/permits/${permitId}`);
+  log(await seen(p.getByRole('heading', { name: "Mayor's Permit" })), 'the admin can open and print the permit too');
+  await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  log(await p.locator('article').evaluate(el => getComputedStyle(el).backgroundColor) === 'rgb(250, 251, 247)', 'the permit stays light in dark mode, like paper');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

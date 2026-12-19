@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 /* PermitKo design tokens. Same names and values as the "PermitKo colors"
-   variables in Figma (Light and Dark modes). */
-:root {
+   variables in Figma (Light and Dark modes). A block marked
+   data-theme="light" (printable documents) stays light in dark mode. */
+:root,
+[data-theme="light"] {
   color-scheme: light;
   --canvas: #eef0ea;
   --surface: #fafbf7;
@@ -132,4 +134,10 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* PK-26: printing a receipt or permit prints only the document. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; }
 }

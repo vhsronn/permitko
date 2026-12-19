@@ -46,10 +46,11 @@ async function ApplicationContent({ params, searchParams }: {
   const history = (historyData ?? []) as { id: number; old_status: string | null; new_status: string; remarks: string | null; changed_at: string }[];
   const [{ data: assessmentRow }, { data: payment }, { data: permit }] = await Promise.all([
     supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", id).maybeSingle(),
-    supabase.from("payments").select("or_number, amount_paid, payment_date, receipts(receipt_no)").eq("application_id", id).maybeSingle(),
+    supabase.from("payments").select("or_number, amount_paid, payment_date, receipts(id, receipt_no)").eq("application_id", id).maybeSingle(),
     supabase.from("permits").select("id, permit_no, reference_no, expiry_date").eq("application_id", id).maybeSingle(),
   ]);
-  const receiptNo = (payment?.receipts as unknown as { receipt_no: string } | null)?.receipt_no;
+  const receipt = payment?.receipts as unknown as { id: string; receipt_no: string } | null;
+  const receiptNo = receipt?.receipt_no;
   const assessment = toAssessment(assessmentRow);
   const editable = EDITABLE.includes(app.status);
   const missing = checklist.filter((c) => c.required && !c.document).length;
@@ -90,6 +91,7 @@ async function ApplicationContent({ params, searchParams }: {
           <p className="text-[14px]">
             Permit <span className="tabular font-semibold">{permit.permit_no}</span>, valid until {formatDate(permit.expiry_date)}. Reference number <span className="tabular">{permit.reference_no}</span>.
           </p>
+          <Link href={`/owner/permits/${permit.id}`} className="mt-1 text-[14px] font-semibold text-accent">View and print your permit</Link>
         </section>
       ) : null}
       {payment ? (
@@ -100,6 +102,7 @@ async function ApplicationContent({ params, searchParams }: {
             {receiptNo ? <>. PermitKo receipt <span className="tabular font-semibold">{receiptNo}</span></> : null}.
           </p>
           {app.status === "paid" ? <p className="text-[13px] text-ink-soft">The BPLO releases your permit next. You get a notification when it is ready.</p> : null}
+          {receipt ? <Link href={`/owner/receipts/${receipt.id}`} className="mt-1 text-[14px] font-semibold text-accent">View and print the receipt</Link> : null}
         </section>
       ) : null}
 

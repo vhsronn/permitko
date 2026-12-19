@@ -16,7 +16,7 @@ type Row = {
   id: string; application_no: string; application_type: string; status: string;
   businesses: { business_name: string } | null;
   assessments: { breakdown: unknown; total_amount: number; computed_at: string } | null;
-  payments: { or_number: string; payment_date: string; receipts: { receipt_no: string } | null } | null;
+  payments: { or_number: string; payment_date: string; receipts: { id: string; receipt_no: string } | null } | null;
 };
 
 // PK-22: the owner's assessed fees, with the breakdown, total and how to pay.
@@ -24,7 +24,7 @@ async function PaymentsContent() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("applications")
-    .select("id, application_no, application_type, status, businesses(business_name), assessments(breakdown, total_amount, computed_at), payments(or_number, payment_date, receipts(receipt_no))")
+    .select("id, application_no, application_type, status, businesses(business_name), assessments(breakdown, total_amount, computed_at), payments(or_number, payment_date, receipts(id, receipt_no))")
     .in("status", ["for_payment", "paid", "released"])
     .order("updated_at", { ascending: false });
   const rows = (data ?? []) as unknown as Row[];
@@ -70,7 +70,10 @@ async function PaymentsContent() {
                   <Link href={`/owner/applications/${r.id}`} className="font-semibold text-accent"><span className="tabular">{r.application_no}</span> · {r.businesses?.business_name}</Link>
                   {r.payments ? <span className="text-[12px] text-ink-soft">Paid {formatDate(r.payments.payment_date)} · OR {r.payments.or_number}{r.payments.receipts ? ` · Receipt ${r.payments.receipts.receipt_no}` : ""}</span> : null}
                 </div>
-                <span className="tabular text-[14px]">{r.assessments ? peso(toAssessment(r.assessments)!.total) : ""}</span>
+                <span className="flex items-center gap-4">
+                  <span className="tabular text-[14px]">{r.assessments ? peso(toAssessment(r.assessments)!.total) : ""}</span>
+                  {r.payments?.receipts ? <Link href={`/owner/receipts/${r.payments.receipts.id}`} className="text-[14px] font-semibold text-accent">View receipt</Link> : null}
+                </span>
               </li>
             ))}
           </ul>

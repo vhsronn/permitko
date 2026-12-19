@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { LogoMark } from "@/components/logo";
 import {
   DataTable, FakeButton, FakeForm, FakeInput, FakeSelect,
   Stats, Tag, Two, peso,
@@ -10,47 +9,9 @@ export type Area = "owner" | "admin" | "office";
 export type Screen = { title: string; subtitle: string; plannedFor: string; actions?: ReactNode; body: () => ReactNode };
 
 // ---------- Business owner ----------
+// Every business owner page is built (PK-22 and PK-26), so there are no previews.
 
-const owner: Record<string, Screen> = {
-  permits: {
-    title: "Permits",
-    subtitle: "Your released business permits. Print one to display at your place of business.",
-    plannedFor: "Sprint 4 (PK-25, PK-26)",
-    actions: <div className="flex gap-2"><FakeButton kind="secondary">Download PDF</FakeButton><FakeButton>Print permit</FakeButton></div>,
-    body: () => (
-      <>
-        <article className="mx-auto flex w-full max-w-[720px] flex-col gap-5 rounded-[var(--radius-ui)] border-2 border-accent bg-surface p-8 text-center">
-          <div className="flex flex-col items-center gap-2">
-            <LogoMark size={48} />
-            <p className="text-[12px] uppercase tracking-[0.16em] text-ink-soft">Republic of the Philippines · City of Cabuyao, Laguna</p>
-            <p className="text-[13px] font-semibold text-ink-soft">Business Permits and Licensing Office</p>
-          </div>
-          <div>
-            <h2 className="font-display text-[34px] font-medium leading-tight">Mayor&apos;s Permit</h2>
-            <p className="tabular whitespace-nowrap text-[14px] text-ink-soft">Permit no. BP-2026-00031 · Reference no. BPLO-2026-00011</p>
-          </div>
-          <p className="text-[14px] text-ink-soft">This permit is granted to</p>
-          <div>
-            <p className="font-display text-[26px] font-semibold">Mercado Laundry Hub</p>
-            <p className="text-[14px]">Owned by Elena Mercado · Services</p>
-            <p className="text-[14px] text-ink-soft">Brgy. Banay-Banay, City of Cabuyao, Laguna</p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 border-t border-line pt-5 text-[14px]">
-            <div><p className="text-[12px] text-ink-soft">Issued on</p><p className="font-semibold">Dec 10, 2026</p></div>
-            <div><p className="text-[12px] text-ink-soft">Valid until</p><p className="font-semibold">Dec 31, 2026</p></div>
-          </div>
-        </article>
-        <DataTable
-          head={["Permit no.", "Business", "Issued", "Valid until", "Status"]}
-          rows={PERMITS.filter((p) => p.owner === "Elena Mercado").map((p) => [
-            <span key="n" className="tabular whitespace-nowrap font-semibold">{p.no}</span>, p.business, p.released, p.valid,
-            p.active ? <Tag key="s" tone="ok">Active</Tag> : <Tag key="s">Expired</Tag>,
-          ])}
-        />
-      </>
-    ),
-  },
-};
+const owner: Record<string, Screen> = {};
 
 // ---------- Reviewing office ----------
 // Every reviewing office page is built (PK-16), so there are no previews.
