@@ -13,7 +13,7 @@ const NAV: Record<Role, NavGroup[]> = {
   business_owner: [{ items: [
     { label: "Dashboard", href: "/owner" },
     { label: "My businesses", href: "/owner/businesses" }, { label: "Applications", href: "/owner/applications" },
-    { label: "Notifications", href: "/owner/notifications" }, { label: "Payments" }, { label: "Permits" },
+    { label: "Notifications", href: "/owner/notifications" }, { label: "Payments", href: "/owner/payments" }, { label: "Permits" },
   ] }],
   bplo_admin: [
     { items: [
