@@ -68,10 +68,11 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
     checking ? supabase.rpc("forwarding_blocker", { app: app.id }) : Promise.resolve({ data: null }),
     supabase.from("office_reviews").select("id, result, remarks, inspection_date, reviewed_at, reviewing_offices(office_name)").eq("application_id", app.id),
     supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", app.id).maybeSingle(),
-    supabase.from("payments").select("or_number, amount_paid, payment_date, payment_channel, recorded_at, profiles(full_name)").eq("application_id", app.id).maybeSingle(),
+    supabase.from("payments").select("or_number, amount_paid, payment_date, payment_channel, recorded_at, profiles(full_name), receipts(receipt_no)").eq("application_id", app.id).maybeSingle(),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
   const recorder = (payment?.profiles as unknown as { full_name: string | null } | null)?.full_name;
+  const receiptNo = (payment?.receipts as unknown as { receipt_no: string } | null)?.receipt_no;
   const assessment = toAssessment(assessmentRow);
   const reviews = ((reviewRows ?? []) as unknown as Review[]).sort((x, y) => (x.reviewing_offices?.office_name ?? "").localeCompare(y.reviewing_offices?.office_name ?? ""));
   const done = reviews.filter((r) => r.result !== "pending").length;
@@ -118,7 +119,7 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
       {assessment && app.status === "for_payment" && !payment ? <PaymentForm applicationId={app.id} total={assessment.total} today={today} /> : null}
       {payment ? (
         <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
-          <h2 className="text-[19px] font-semibold">Payment recorded</h2>
+          <h2 className="text-[19px] font-semibold">Payment recorded{receiptNo ? <span className="tabular font-normal text-ink-soft"> · Receipt {receiptNo}</span> : null}</h2>
           <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
             <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">OR number</dt><dd className="tabular font-medium">{payment.or_number}</dd></div>
             <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Amount</dt><dd className="tabular font-medium">{peso(Number(payment.amount_paid))}</dd></div>

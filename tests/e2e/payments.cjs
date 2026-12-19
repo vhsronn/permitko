@@ -91,5 +91,27 @@ const total = id => sql(`select total_amount from assessments where application_
   log(await seen(p.getByRole('cell', { name: '2026-0451287' })) && await seen(p.getByRole('link', { name: renewalNo })), 'the Payments page lists recorded payments and those still waiting');
   await ctx.close();
 
+  // ---------- PK-24: receipt generation ----------
+  const year = sql(`select to_char(now() at time zone 'Asia/Manila', 'YYYY')`);
+  const receiptOf = id => sql(`select r.receipt_no from receipts r join payments p on p.id=r.payment_id where p.application_id='${id}'`);
+  log(new RegExp(`^RCPT-${year}-\\d{5}$`).test(receiptOf(printing)), `recording a payment issues receipt ${receiptOf(printing)}`);
+  log(sql(`select status from applications where id='${printing}'`) === 'paid', 'the application is now Paid');
+  log(sql(`select h.new_status||' '||u.email from status_history h join auth.users u on u.id=h.changed_by where application_id='${printing}' order by h.id desc limit 1`) === 'paid jose@example.com', 'the change to Paid is logged with the admin');
+  log(sql(`select message from notifications where application_id='${printing}' order by id desc limit 1`).includes('is now paid'), 'the owner is notified of the payment');
+  log(asUser('jose@example.com', `update receipts set receipt_no='RCPT-FAKE'`).includes('issued by the system'), 'a receipt cannot be changed');
+  log(asUser('jose@example.com', `insert into receipts (payment_id, receipt_no) select id, 'RCPT-FAKE' from payments limit 1`) !== '', 'a receipt cannot be made by hand');
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${renewal}`);
+  await p.getByLabel('Official receipt (OR) number').fill('2026-0451288'); await p.getByLabel('Amount paid (PHP)').fill('16675.00');
+  await p.getByRole('button', { name: 'Record payment' }).click(); await p.getByRole('heading', { name: /Payment recorded/ }).waitFor();
+  log(await seen(p.getByText(receiptOf(renewal))) && receiptOf(renewal) !== receiptOf(printing), `each payment gets its own receipt number (${receiptOf(renewal)})`);
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'maria@example.com'));
+  await p.goto(`${BASE}/owner/applications/${printing}`);
+  log(await seen(p.getByRole('heading', { name: 'Paid', exact: true })) && await seen(p.getByText(receiptOf(printing))), 'the owner sees the payment and receipt number');
+  await p.goto(BASE + '/owner/payments');
+  log(await seen(p.getByText(`Receipt ${receiptOf(printing)}`, { exact: false })), 'the owner Payments page lists the paid applications with their receipts');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });
