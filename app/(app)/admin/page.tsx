@@ -27,6 +27,9 @@ async function AdminHomeContent() {
   const count = (s: string) => rows.filter((a) => a.status === s).length;
   const queue = rows.filter((a) => a.status === "submitted" || a.status === "under_document_review");
   const withOffices = rows.filter((a) => a.status === "for_office_review");
+  // PK-33: approved applications whose fees still need assessing, and paid
+  // ones waiting for their permit, were only reachable from other pages.
+  const nextSteps = rows.filter((a) => a.status === "approved" || a.status === "paid");
 
   return (
     <>
@@ -69,6 +72,31 @@ async function AdminHomeContent() {
           <p className="mt-1 text-[14px] text-ink-soft">Submitted applications will appear here, oldest first.</p>
         </div>
       )}
+      {nextSteps.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[21px] font-semibold">Ready for your next step</h2>
+          <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface">
+            <table className="w-full text-left text-[14px]">
+              <thead className="border-b border-line-strong text-[12px] text-ink-soft">
+                <tr><th className="px-4 py-2.5 font-medium">Application no.</th><th className="px-4 py-2.5 font-medium">Business</th><th className="px-4 py-2.5 font-medium">Status</th><th className="px-4 py-2.5 font-medium">Next step</th></tr>
+              </thead>
+              <tbody>
+                {nextSteps.map((a) => {
+                  const b = a.businesses as unknown as { business_name: string; barangay: string } | null;
+                  return (
+                    <tr key={a.id} className="border-t border-line first:border-t-0">
+                      <td className="tabular px-4 py-3 font-semibold"><Link href={`/admin/applications/${a.id}`} className="text-accent">{a.application_no}</Link></td>
+                      <td className="px-4 py-3"><span className="font-semibold">{b?.business_name}</span><br /><span className="text-[12px] text-ink-soft">Brgy. {b?.barangay}</span></td>
+                      <td className="px-4 py-3"><StatusChip status={a.status} /></td>
+                      <td className="px-4 py-3">{a.status === "paid" ? "Release the permit" : "Assess the fees"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
       {withOffices.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-[21px] font-semibold">With reviewing offices</h2>
