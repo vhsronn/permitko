@@ -34,7 +34,8 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
 // and visitors with a different role to their own home page.
 export async function requireRole(role: Role): Promise<Profile> {
   const profile = await getCurrentProfile();
-  if (!profile) redirect("/login");
+  // /dashboard signs out a deactivated account; signed-out visitors go on to the sign-in page.
+  if (!profile) redirect("/dashboard");
   if (profile.role !== role) redirect(ROLE_HOME[profile.role]);
   return profile;
 }

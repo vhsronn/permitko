@@ -39,9 +39,14 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
     return { error: "Sign-in failed. Try again in a moment.", values };
   }
 
+  // PK-27: a deactivated account cannot sign in.
+  const { data: profile } = await supabase.from("profiles").select("role, is_active").eq("id", data.user.id).single();
+  if (profile && !profile.is_active) {
+    await supabase.auth.signOut();
+    return { error: "This account is deactivated. Contact the BPLO if you think this is a mistake.", values };
+  }
   await supabase.rpc("log_event", { event: "login" });
   // Go straight to the page for this user's role, or back to where they were going.
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
   const home = profile ? ROLE_HOME[profile.role as Role] : "/dashboard";
   redirect(safeNext(form.get("next")) ?? home);
 }

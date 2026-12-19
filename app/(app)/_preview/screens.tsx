@@ -69,24 +69,6 @@ const admin: Record<string, Screen> = {
       </>
     ),
   },
-  "user-accounts": {
-    title: "User accounts",
-    subtitle: "BPLO and reviewing office staff, and the role each one has.",
-    plannedFor: "Sprint 5 (PK-27)",
-    actions: <FakeButton>Add staff account</FakeButton>,
-    body: () => (
-      <DataTable
-        head={["Name", "Role", "Office", "Status", ""]}
-        rows={[
-          [<Two key="n" main="Maria Santos" sub="msantos@cabuyao.gov.ph" />, <Tag key="r" tone="info">BPLO admin</Tag>, "BPLO", <Tag key="s" tone="ok">Active</Tag>, <FakeButton key="e" kind="secondary">Edit</FakeButton>],
-          [<Two key="n" main="Jose Reyes" sub="jreyes@cabuyao.gov.ph" />, <Tag key="r" tone="info">BPLO admin</Tag>, "BPLO", <Tag key="s" tone="ok">Active</Tag>, <FakeButton key="e" kind="secondary">Edit</FakeButton>],
-          [<Two key="n" main="FO2 Mark Garcia" sub="mgarcia@bfp.gov.ph" />, <Tag key="r">Office staff</Tag>, "Fire (BFP)", <Tag key="s" tone="ok">Active</Tag>, <FakeButton key="e" kind="secondary">Edit</FakeButton>],
-          [<Two key="n" main="Liza Fernandez" sub="lfernandez@cabuyao.gov.ph" />, <Tag key="r">Office staff</Tag>, "Zoning", <Tag key="s" tone="ok">Active</Tag>, <FakeButton key="e" kind="secondary">Edit</FakeButton>],
-          [<Two key="n" main="Dr. Ana Cruz" sub="acruz@cabuyao.gov.ph" />, <Tag key="r">Office staff</Tag>, "Sanitary / Health", <Tag key="s">Deactivated</Tag>, <FakeButton key="e" kind="secondary">Edit</FakeButton>],
-        ]}
-      />
-    ),
-  },
   "required-documents": {
     title: "Required documents",
     subtitle: "Documents a business owner must upload with an application.",

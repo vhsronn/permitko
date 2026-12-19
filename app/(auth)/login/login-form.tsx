@@ -13,6 +13,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
   const confirmed = params.get("confirmed") === "1";
   const linkFailed = params.get("error") === "link";
+  const deactivated = params.get("deactivated") === "1";
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
@@ -21,6 +22,9 @@ export function LoginForm() {
       ) : null}
       {linkFailed && !state.error ? (
         <Alert tone="bad" title="That link did not work.">It may have expired. Sign in, or register again to get a new link.</Alert>
+      ) : null}
+      {deactivated && !state.error ? (
+        <Alert tone="bad" title="This account is deactivated.">Contact the BPLO if you think this is a mistake.</Alert>
       ) : null}
       {state.error ? <Alert tone="bad">{state.error}</Alert> : null}
       <input type="hidden" name="next" value={params.get("next") ?? ""} />
