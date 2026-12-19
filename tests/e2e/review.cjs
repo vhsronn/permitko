@@ -160,10 +160,10 @@ const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%
   await p.goto(`${BASE}/admin/applications/${renewalId}`);
   log(await seen(p.getByText('Every reviewing office approved.', { exact: false })) && await approveBtn(p).isEnabled(), 'approval is offered once every office approved');
   await approveBtn(p).click();
-  await p.getByText('Every reviewing office approved this application.', { exact: false }).waitFor();
-  log(sql(`select status from applications where id='${renewalId}'`) === 'approved', `${renewalNo} is approved`);
-  log(sql(`select new_status||' '||u.email from status_history h join auth.users u on u.id=h.changed_by where application_id='${renewalId}' order by h.id desc limit 1`) === 'approved jose@example.com', 'the approval is logged with the admin who approved it');
-  log(sql(`select message from notifications where application_id='${renewalId}' order by id desc limit 1`).includes('is now approved'), 'the owner is notified of the approval');
+  await p.getByRole('heading', { name: 'Assessed fees' }).waitFor();
+  log(sql(`select status from applications where id='${renewalId}'`) === 'for_payment', `${renewalNo} is approved and its fees are assessed`);
+  log(sql(`select string_agg(new_status||' '||u.email, ', ' order by h.id) from status_history h join auth.users u on u.id=h.changed_by where application_id='${renewalId}' and new_status in ('approved','for_payment')`) === 'approved jose@example.com, for_payment jose@example.com', 'the approval is logged with the admin who approved it');
+  log(sql(`select string_agg(message, ' | ' order by id) from notifications where application_id='${renewalId}'`).includes('is now approved'), 'the owner is notified of the approval');
   log(!(await p.getByRole('button', { name: 'Return to the owner' }).count()), 'an approved application can no longer be returned');
   await ctx.close();
 
@@ -197,9 +197,9 @@ const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%
   log(sql(`select string_agg(o.office_name||':'||r.result, ',' order by o.office_name) from office_reviews r join reviewing_offices o on o.id=r.office_id where application_id='${appId}'`) === 'Barangay:approved,Fire (BFP):approved,Zoning:pending', 'forwarding again sends it back only to the office that returned it');
   sql(`update office_reviews set result='approved', inspection_date=current_date, remarks='Signboard moved. Passed.' where id='${zoningReview}'`);
   await p.reload(); await approveBtn(p).click();
-  await p.getByText('Every reviewing office approved this application.', { exact: false }).waitFor();
-  log(sql(`select status from applications where id='${appId}'`) === 'approved', 'the resubmitted application is approved');
-  log(sql(`select string_agg(new_status::text, '>' order by id) from status_history where application_id='${appId}'`).endsWith('returned>submitted>under_document_review>for_office_review>approved'), 'the status history shows the whole second round');
+  await p.getByRole('heading', { name: 'Assessed fees' }).waitFor();
+  log(sql(`select status from applications where id='${appId}'`) === 'for_payment', 'the resubmitted application is approved');
+  log(sql(`select string_agg(new_status::text, '>' order by id) from status_history where application_id='${appId}'`).endsWith('returned>submitted>under_document_review>for_office_review>approved>for_payment'), 'the status history shows the whole second round');
   await ctx.close();
 
   // ---------- A requirement turned off after its document was rejected ----------

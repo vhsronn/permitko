@@ -9,6 +9,9 @@ import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../../../_components/page-heading";
 import { PageLoading } from "../../../_components/page-loading";
+import { AssessmentTable } from "@/components/assessment-table";
+import { toAssessment } from "@/lib/assessment";
+import { AssessPanel } from "./assess-panel";
 import { DecisionPanel } from "./decision-panel";
 import { DocumentDecision } from "./document-decision";
 import { ForwardPanel } from "./forward-panel";
@@ -59,18 +62,20 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
   const accepted = uploaded.filter((c) => c.document!.status === "accepted").length;
   const rejected = uploaded.filter((c) => c.document!.status === "rejected").length;
   const checking = app.status === "under_document_review";
-  const [{ data: offices }, { data: blocker }, { data: reviewRows }] = await Promise.all([
+  const [{ data: offices }, { data: blocker }, { data: reviewRows }, { data: assessmentRow }] = await Promise.all([
     checking ? supabase.rpc("applicable_offices", { app: app.id }) : Promise.resolve({ data: null }),
     checking ? supabase.rpc("forwarding_blocker", { app: app.id }) : Promise.resolve({ data: null }),
     supabase.from("office_reviews").select("id, result, remarks, inspection_date, reviewed_at, reviewing_offices(office_name)").eq("application_id", app.id),
+    supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", app.id).maybeSingle(),
   ]);
+  const assessment = toAssessment(assessmentRow);
   const reviews = ((reviewRows ?? []) as unknown as Review[]).sort((x, y) => (x.reviewing_offices?.office_name ?? "").localeCompare(y.reviewing_offices?.office_name ?? ""));
   const done = reviews.filter((r) => r.result !== "pending").length;
   const officeReturned = reviews.filter((r) => r.result === "returned");
   const deciding = checking || app.status === "for_office_review";
   const allApproved = reviews.length > 0 && reviews.every((r) => r.result === "approved");
   const approveNote = allApproved
-    ? "Every reviewing office approved. Approving tells the owner, and the fees are assessed next."
+    ? "Every reviewing office approved. Approving computes the fees from this year's rates and asks the owner to pay."
     : officeReturned.length
       ? "An office returned this application, so it cannot be approved. Return it to the owner with remarks."
       : `Approve once every office has recorded its result. ${reviews.length - done} still ${reviews.length - done === 1 ? "has" : "have"} not.`;
@@ -96,7 +101,16 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
       {app.remarks && (app.status === "submitted" || app.status === "under_document_review" || app.status === "for_office_review") ? (
         <Alert tone="info" title="Resubmitted after a return">It was returned with these remarks: {app.remarks}</Alert>
       ) : null}
-      {app.status === "approved" ? <Alert tone="ok" title="Approved">Every reviewing office approved this application. The owner has been told, and the fees are assessed next.</Alert> : null}
+      {app.status === "approved" ? <AssessPanel applicationId={app.id} /> : null}
+      {assessment ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[21px] font-semibold">Assessed fees</h2>
+            <p className="text-[13px] text-ink-soft">{app.status === "for_payment" ? "Approved. Waiting for the owner to pay at the City Treasurer's Office." : "Computed from the fee rates when the application was approved."}</p>
+          </div>
+          <AssessmentTable assessment={assessment} />
+        </section>
+      ) : null}
       {app.status === "submitted" ? <StartReview applicationId={app.id} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-2">

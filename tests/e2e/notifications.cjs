@@ -32,7 +32,7 @@ async function signIn(b, email) {
   const inbox = await (await fetch('http://127.0.0.1:54324/api/v1/messages?limit=200')).json();
   const mails = inbox.messages.filter(m => m.To.some(t => t.Address === 'maria@example.com') && m.Subject.includes(appNo));
   const subjects = mails.map(m => m.Subject);
-  log(['under document review', 'for office review', 'was returned', 'is now submitted', 'is now approved'].every(s => subjects.some(x => x.includes(s))), `the owner is emailed on every status change (${mails.length} emails for ${appNo})`);
+  log(['under document review', 'for office review', 'was returned', 'is now submitted', 'is now approved', 'fees are ready to pay'].every(s => subjects.some(x => x.includes(s))), `the owner is emailed on every status change (${mails.length} emails for ${appNo})`);
   const returned = mails.find(m => m.Subject.includes('was returned'));
   const body = await (await fetch(`http://127.0.0.1:54324/api/v1/message/${returned.ID}`)).json();
   log(body.Text.includes('Hi Maria') && body.Text.includes('Zoning: The signboard') && body.Text.includes(`/owner/applications/${appId}`), 'the email greets the owner, gives the remarks and links to the application');
@@ -47,7 +47,7 @@ async function signIn(b, email) {
   log(before > 0 && await seen(navLink.getByText(String(before), { exact: true })), `the sidebar shows ${before} unread notifications`);
   await navLink.click(); await p.waitForURL('**/owner/notifications');
   const first = await p.locator('main li').first().textContent();
-  log(first.includes('is now approved'), 'the newest notification is first');
+  log(first.includes('fees are ready to pay'), 'the newest notification is first');
   log(await seen(p.getByText(/was returned: Zoning: The signboard/)), 'the list includes the return remarks');
   await p.locator('main li').first().getByRole('button').click(); await p.waitForURL(/owner\/applications\//);
   log(unread() === before - 1, 'opening a notification marks it read and shows the application');
