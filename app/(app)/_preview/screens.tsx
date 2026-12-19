@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { LogoMark } from "@/components/logo";
 import {
   DataTable, FakeButton, FakeForm, FakeInput, FakeSelect,
-  Panel, Stats, Tag, Two, peso,
+  Stats, Tag, Two, peso,
 } from "./kit";
-import { APPS, FEE_TOTAL, PERMITS } from "./sample";
+import { APPS, PERMITS } from "./sample";
 
 export type Area = "owner" | "admin" | "office";
 export type Screen = { title: string; subtitle: string; plannedFor: string; actions?: ReactNode; body: () => ReactNode };
@@ -60,40 +60,6 @@ const office: Record<string, Screen> = {};
 // ---------- BPLO admin ----------
 
 const admin: Record<string, Screen> = {
-  payments: {
-    title: "Payments",
-    subtitle: "Record payments made at the City Treasurer's Office and issue receipts.",
-    plannedFor: "Sprint 4 (PK-23, PK-24)",
-    body: () => (
-      <>
-        <Stats items={[["Waiting for payment", "3"], ["Paid today", "2"], ["Collected today", peso(24310)], ["Collected this month", peso(186540)]]} />
-        <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-          <section className="flex flex-col gap-3">
-            <h2 className="text-[19px] font-semibold">Waiting for payment</h2>
-            <DataTable
-              head={["Application no.", "Business", "Assessed", "Amount due"]} align={["left", "left", "left", "right"]}
-              rows={APPS.filter((a) => a.status === "for_payment").map((a) => [
-                <span key="n" className="tabular whitespace-nowrap font-semibold">{a.no}</span>, <Two key="b" main={a.business} sub={a.owner} />, "Dec 12, 2026",
-                <span key="a" className="tabular whitespace-nowrap">{peso(a.amount)}</span>,
-              ])}
-            />
-          </section>
-          <Panel title="Record payment">
-            <FakeForm>
-              <FakeSelect label="Application" value="BPLO-2026-00012 · Nena's Sari-Sari Store" options={APPS.filter((a) => a.status === "for_payment").map((a) => `${a.no} · ${a.business}`)} />
-              <FakeInput label="Official receipt number" value="OR 2026-05127" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FakeInput label="Amount paid" value={peso(FEE_TOTAL)} />
-                <FakeInput label="Payment date" type="date" value="2026-12-14" />
-              </div>
-              <p className="text-[12px] text-ink-soft">The amount must equal the assessed total of {peso(FEE_TOTAL)}.</p>
-              <div><FakeButton>Record payment and issue receipt</FakeButton></div>
-            </FakeForm>
-          </Panel>
-        </div>
-      </>
-    ),
-  },
   "released-permits": {
     title: "Released permits",
     subtitle: "Every permit the BPLO has released, newest first.",
