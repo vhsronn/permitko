@@ -1,7 +1,7 @@
 import { peso, type Assessment } from "@/lib/assessment";
 
 // PK-21 and PK-22: the fee breakdown and total, for the admin and the owner.
-export function AssessmentTable({ assessment }: { assessment: Assessment }) {
+export function AssessmentTable({ assessment, totalLabel = "Total to pay" }: { assessment: Assessment; totalLabel?: string }) {
   return (
     <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface">
       <table className="w-full text-left text-[14px]">
@@ -17,7 +17,7 @@ export function AssessmentTable({ assessment }: { assessment: Assessment }) {
             </tr>
           ))}
           <tr className="border-t border-line-strong">
-            <td className="px-4 py-3 font-semibold" colSpan={2}>Total to pay</td>
+            <td className="px-4 py-3 font-semibold" colSpan={2}>{totalLabel}</td>
             <td className="tabular whitespace-nowrap px-4 py-3 text-right font-display text-[19px] font-semibold">{peso(assessment.total)}</td>
           </tr>
         </tbody>

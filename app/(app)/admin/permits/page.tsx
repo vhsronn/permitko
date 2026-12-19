@@ -31,7 +31,7 @@ async function PermitsContent() {
         <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-surface">
           <table className="w-full text-left text-[14px]">
             <thead className="border-b border-line-strong text-[12px] text-ink-soft">
-              <tr><th className={th}>Permit no.</th><th className={th}>Business</th><th className={th}>Owner</th><th className={th}>Issued</th><th className={th}>Valid until</th><th className={th}>Status</th></tr>
+              <tr><th className={th}>Permit no.</th><th className={th}>Business</th><th className={th}>Owner</th><th className={th}>Issued</th><th className={th}>Valid until</th><th className={th}>Status</th><th className={th}><span className="sr-only">Open</span></th></tr>
             </thead>
             <tbody>
               {rows.map((r) => {
@@ -49,6 +49,7 @@ async function PermitsContent() {
                     <td className="px-4 py-3">
                       <span className={`inline-flex whitespace-nowrap rounded-[3px] px-2.5 py-1 text-[12px] font-semibold ${active ? "bg-ok-bg text-ok" : "bg-faint text-ink-soft"}`}>{active ? "Active" : "Expired"}</span>
                     </td>
+                    <td className="px-4 py-3 text-right"><Link href={`/admin/permits/${r.id}`} className="font-semibold text-accent">View</Link></td>
                   </tr>
                 );
               })}

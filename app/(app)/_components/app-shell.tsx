@@ -13,7 +13,7 @@ const NAV: Record<Role, NavGroup[]> = {
   business_owner: [{ items: [
     { label: "Dashboard", href: "/owner" },
     { label: "My businesses", href: "/owner/businesses" }, { label: "Applications", href: "/owner/applications" },
-    { label: "Notifications", href: "/owner/notifications" }, { label: "Payments", href: "/owner/payments" }, { label: "Permits" },
+    { label: "Notifications", href: "/owner/notifications" }, { label: "Payments", href: "/owner/payments" }, { label: "Permits", href: "/owner/permits" },
   ] }],
   bplo_admin: [
     { items: [
@@ -56,7 +56,7 @@ export async function RoleShell({ role, children }: { role: Role; children: Reac
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex flex-col justify-between gap-8 border-b border-line bg-sidebar p-5 md:sticky md:top-0 md:h-dvh md:w-[232px] md:shrink-0 md:border-b-0 md:border-r">
+      <aside className="flex flex-col justify-between gap-8 border-b print:hidden border-line bg-sidebar p-5 md:sticky md:top-0 md:h-dvh md:w-[232px] md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex flex-col gap-7">
           <div className="flex flex-col gap-1.5">
             <Logo />
@@ -75,13 +75,13 @@ export async function RoleShell({ role, children }: { role: Role; children: Reac
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-end gap-4 border-b border-line bg-surface px-6 py-3.5 md:px-8">
+        <header className="flex items-center justify-end gap-4 border-b print:hidden border-line bg-surface px-6 py-3.5 md:px-8">
           <ThemeToggle />
           <span aria-label={profile.fullName} className="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-bold text-accent">
             {initials(profile.fullName || profile.email)}
           </span>
         </header>
-        <main className="flex flex-col gap-6 px-6 py-7 md:px-8">{children}</main>
+        <main className="flex flex-col gap-6 px-6 py-7 md:px-8 print:p-0">{children}</main>
       </div>
     </div>
   );

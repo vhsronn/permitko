@@ -69,12 +69,13 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
     checking ? supabase.rpc("forwarding_blocker", { app: app.id }) : Promise.resolve({ data: null }),
     supabase.from("office_reviews").select("id, result, remarks, inspection_date, reviewed_at, reviewing_offices(office_name)").eq("application_id", app.id),
     supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", app.id).maybeSingle(),
-    supabase.from("payments").select("or_number, amount_paid, payment_date, payment_channel, recorded_at, profiles(full_name), receipts(receipt_no)").eq("application_id", app.id).maybeSingle(),
+    supabase.from("payments").select("or_number, amount_paid, payment_date, payment_channel, recorded_at, profiles(full_name), receipts(id, receipt_no)").eq("application_id", app.id).maybeSingle(),
     supabase.from("permits").select("id, permit_no, reference_no, issue_date, expiry_date").eq("application_id", app.id).maybeSingle(),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
   const recorder = (payment?.profiles as unknown as { full_name: string | null } | null)?.full_name;
-  const receiptNo = (payment?.receipts as unknown as { receipt_no: string } | null)?.receipt_no;
+  const receipt = payment?.receipts as unknown as { id: string; receipt_no: string } | null;
+  const receiptNo = receipt?.receipt_no;
   const assessment = toAssessment(assessmentRow);
   const reviews = ((reviewRows ?? []) as unknown as Review[]).sort((x, y) => (x.reviewing_offices?.office_name ?? "").localeCompare(y.reviewing_offices?.office_name ?? ""));
   const done = reviews.filter((r) => r.result !== "pending").length;
@@ -122,7 +123,10 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
       {app.status === "paid" ? <ReleasePanel applicationId={app.id} year={Number(today.slice(0, 4))} /> : null}
       {permit ? (
         <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-accent bg-surface p-5">
-          <h2 className="text-[19px] font-semibold">Permit released</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[19px] font-semibold">Permit released</h2>
+            <Link href={`/admin/permits/${permit.id}`} className="text-[14px] font-semibold text-accent">View and print the permit</Link>
+          </div>
           <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
             <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Permit number</dt><dd className="tabular font-medium">{permit.permit_no}</dd></div>
             <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Reference number</dt><dd className="tabular font-medium">{permit.reference_no}</dd></div>
@@ -133,7 +137,10 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
       ) : null}
       {payment ? (
         <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
-          <h2 className="text-[19px] font-semibold">Payment recorded{receiptNo ? <span className="tabular font-normal text-ink-soft"> · Receipt {receiptNo}</span> : null}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[19px] font-semibold">Payment recorded{receiptNo ? <span className="tabular font-normal text-ink-soft"> · Receipt {receiptNo}</span> : null}</h2>
+            {receipt ? <Link href={`/admin/receipts/${receipt.id}`} className="text-[14px] font-semibold text-accent">View and print the receipt</Link> : null}
+          </div>
           <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
             <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">OR number</dt><dd className="tabular font-medium">{payment.or_number}</dd></div>
             <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Amount</dt><dd className="tabular font-medium">{peso(Number(payment.amount_paid))}</dd></div>

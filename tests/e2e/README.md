@@ -1,6 +1,6 @@
 # Browser tests
 
-End-to-end tests that drive the real app in a browser (Playwright) against a local Supabase. They cover sign-up with email confirmation, sign-in and role-based access (`auth`), business profiles (`business`), the application flow from draft to submit, renewal, return and resubmit (`application`), the BPLO review, office inspections, approval and resubmission (`review`), and in-app and email notifications (`notifications`).
+End-to-end tests that drive the real app in a browser (Playwright) against a local Supabase. They cover sign-up with email confirmation, sign-in and role-based access (`auth`), business profiles (`business`), the application flow from draft to submit, renewal, return and resubmit (`application`), the BPLO review, office inspections, approval and resubmission (`review`), in-app and email notifications (`notifications`), and fees, payment, receipts and permits (`payments`).
 
 ## Before you run them
 
@@ -16,4 +16,4 @@ End-to-end tests that drive the real app in a browser (Playwright) against a loc
 node tests/e2e/run.cjs
 ```
 
-This resets the local database (all local data is deleted), clears the local inbox, then runs `auth`, `business`, `application`, `review` and `notifications` in that order. Each check prints `PASS` or `FAIL`.
+This resets the local database (all local data is deleted), clears the local inbox, then runs `auth`, `business`, `application`, `review`, `notifications` and `payments` in that order. Each check prints `PASS` or `FAIL`.
