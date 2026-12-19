@@ -19,20 +19,6 @@ export function PreviewBanner({ plannedFor }: { plannedFor: string }) {
   );
 }
 
-export function Panel({ title, aside, children, className = "" }: { title?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <section className={`flex flex-col gap-4 rounded-[var(--radius-ui)] border border-line bg-surface p-5 ${className}`}>
-      {title ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[19px] font-semibold">{title}</h2>
-          {aside}
-        </div>
-      ) : null}
-      {children}
-    </section>
-  );
-}
-
 export function DataTable({ head, rows, align }: { head: string[]; rows: ReactNode[][]; align?: ("left" | "right")[] }) {
   const cls = (i: number) => (align?.[i] === "right" ? "text-right" : "");
   return (

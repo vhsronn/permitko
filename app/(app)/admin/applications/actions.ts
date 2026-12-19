@@ -129,3 +129,47 @@ export async function assessFees(_prev: ReviewState, form: FormData): Promise<Re
   refresh(id);
   return { ok: true };
 }
+
+export type PaymentState = { error?: string; errors?: Record<string, string>; values?: Record<string, string> };
+
+const manilaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+
+// PK-23: record the payment made at the City Treasurer's Office. The database
+// checks that the amount equals the assessed total.
+export async function recordPayment(_prev: PaymentState, form: FormData): Promise<PaymentState> {
+  const id = field(form, "application_id");
+  const orNumber = field(form, "or_number").toUpperCase();
+  const amountText = field(form, "amount_paid").replace(/[₱,\s]/g, "");
+  const date = field(form, "payment_date");
+  const channel = field(form, "payment_channel");
+  const values = { or_number: orNumber, amount_paid: field(form, "amount_paid"), payment_date: date, payment_channel: channel };
+  const errors: Record<string, string> = {};
+  if (!orNumber) errors.or_number = "Enter the official receipt (OR) number.";
+  else if (orNumber.length > 40) errors.or_number = "The OR number is too long.";
+  const amount = Number(amountText);
+  if (!amountText || !Number.isFinite(amount) || amount <= 0) errors.amount_paid = "Enter the amount paid, for example 5692.50.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.payment_date = "Enter the payment date.";
+  else if (date > manilaToday()) errors.payment_date = "The payment date cannot be in the future.";
+  if (Object.keys(errors).length) return { errors, values };
+
+  const supabase = await adminClient();
+  if (!supabase) return { error: "Only a BPLO admin can record payments.", values };
+  const profile = (await getCurrentProfile())!;
+  const { error } = await supabase.from("payments").insert({
+    application_id: id, or_number: orNumber, amount_paid: amount, payment_date: date,
+    payment_channel: channel || "City Treasurer's Office", recorded_by: profile.id,
+  });
+  if (error) {
+    if (error.code === "23505") {
+      return error.message.includes("or_number")
+        ? { errors: { or_number: "This OR number is already recorded for another payment." }, values }
+        : { error: "A payment is already recorded for this application.", values };
+    }
+    if (error.code === "23514" && error.message.startsWith("The amount must equal")) return { errors: { amount_paid: error.message }, values };
+    return { error: dbError(error, "The payment could not be recorded. Try again."), values };
+  }
+  await emailNotifications(supabase, id);
+  refresh(id);
+  revalidatePath("/admin/payments");
+  return {};
+}

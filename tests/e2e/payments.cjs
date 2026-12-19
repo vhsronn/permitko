@@ -65,5 +65,31 @@ const total = id => sql(`select total_amount from assessments where application_
   log(await seen(p.getByRole('heading', { name: 'Approved. Your fees are ready to pay.' })) && await seen(p.getByText('Total to pay')), 'the application page shows the fees to pay');
   await ctx.close();
 
+  // ---------- PK-23: payment recording with amount validation ----------
+  const renewalNo = sql(`select application_no from applications where id='${renewal}'`);
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${printing}`);
+  const pay = async (or, amount) => {
+    await p.getByLabel('Official receipt (OR) number').fill(or);
+    await p.getByLabel('Amount paid (PHP)').fill(amount);
+    await p.getByRole('button', { name: 'Record payment' }).click();
+  };
+  await pay('2026-0451287', '5000');
+  log(await seen(p.getByText('The amount must equal the assessed total of PHP 5,692.50.')), 'a payment that does not equal the assessed total is refused');
+  log(await p.getByLabel('Official receipt (OR) number').inputValue() === '2026-0451287', 'the entered OR number is kept after the error');
+  log(asUser('jose@example.com', `insert into payments (application_id, amount_paid, or_number, payment_date, recorded_by) values ('${printing}', 5692.50, 'X-1', current_date + 3, auth.uid())`).includes('cannot be in the future'), 'the database refuses a future payment date');
+  log(asUser('maria@example.com', `insert into payments (application_id, amount_paid, or_number, payment_date, recorded_by) values ('${printing}', 5692.50, 'X-2', current_date, auth.uid())`).includes('row-level security'), "an owner can't record their own payment");
+  await pay('2026-0451287', '5,692.50');
+  await p.getByRole('heading', { name: 'Payment recorded' }).waitFor();
+  log(sql(`select or_number||' '||amount_paid||' '||u.email from payments p join auth.users u on u.id=p.recorded_by where application_id='${printing}'`) === '2026-0451287 5692.50 jose@example.com', 'the payment is recorded with the OR number, amount and the admin who recorded it');
+  log(asUser('jose@example.com', `update payments set amount_paid=1 where application_id='${printing}'`).includes('cannot be changed'), 'a recorded payment cannot be changed');
+  log(asUser('jose@example.com', `insert into payments (application_id, amount_paid, or_number, payment_date, recorded_by) values ('${printing}', 5692.50, 'X-3', current_date, auth.uid())`) !== '', 'an application cannot be paid twice');
+  await p.goto(`${BASE}/admin/applications/${renewal}`);
+  await pay('2026-0451287', '16675');
+  log(await seen(p.getByText('This OR number is already recorded for another payment.')), 'an OR number cannot be used twice');
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Payments' }).click(); await p.waitForURL('**/admin/payments');
+  log(await seen(p.getByRole('cell', { name: '2026-0451287' })) && await seen(p.getByRole('link', { name: renewalNo })), 'the Payments page lists recorded payments and those still waiting');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

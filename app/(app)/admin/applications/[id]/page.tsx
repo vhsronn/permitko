@@ -10,9 +10,10 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../../../_components/page-heading";
 import { PageLoading } from "../../../_components/page-loading";
 import { AssessmentTable } from "@/components/assessment-table";
-import { toAssessment } from "@/lib/assessment";
+import { peso, toAssessment } from "@/lib/assessment";
 import { AssessPanel } from "./assess-panel";
 import { DecisionPanel } from "./decision-panel";
+import { PaymentForm } from "./payment-form";
 import { DocumentDecision } from "./document-decision";
 import { ForwardPanel } from "./forward-panel";
 import { StartReview } from "./start-review";
@@ -24,7 +25,7 @@ const docLabel = { pending: "Waiting for check", accepted: "Accepted", rejected:
 const resultTone = { pending: "bg-info-bg text-info", approved: "bg-ok-bg text-ok", returned: "bg-bad-bg text-bad" } as const;
 const resultLabel = { pending: "Waiting for inspection", approved: "Approved", returned: "Returned" } as const;
 type Review = { id: string; result: "pending" | "approved" | "returned"; remarks: string | null; inspection_date: string | null; reviewed_at: string | null; reviewing_offices: { office_name: string } | null };
-const peso = (n: number | null) => (n === null ? "Not given" : `PHP ${Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`);
+const pesoOrNone = (n: number | null) => (n === null ? "Not given" : peso(Number(n)));
 
 type Business = {
   business_name: string; trade_name: string | null; business_type: string; line_of_business: string | null;
@@ -62,12 +63,15 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
   const accepted = uploaded.filter((c) => c.document!.status === "accepted").length;
   const rejected = uploaded.filter((c) => c.document!.status === "rejected").length;
   const checking = app.status === "under_document_review";
-  const [{ data: offices }, { data: blocker }, { data: reviewRows }, { data: assessmentRow }] = await Promise.all([
+  const [{ data: offices }, { data: blocker }, { data: reviewRows }, { data: assessmentRow }, { data: payment }] = await Promise.all([
     checking ? supabase.rpc("applicable_offices", { app: app.id }) : Promise.resolve({ data: null }),
     checking ? supabase.rpc("forwarding_blocker", { app: app.id }) : Promise.resolve({ data: null }),
     supabase.from("office_reviews").select("id, result, remarks, inspection_date, reviewed_at, reviewing_offices(office_name)").eq("application_id", app.id),
     supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", app.id).maybeSingle(),
+    supabase.from("payments").select("or_number, amount_paid, payment_date, payment_channel, recorded_at, profiles(full_name)").eq("application_id", app.id).maybeSingle(),
   ]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+  const recorder = (payment?.profiles as unknown as { full_name: string | null } | null)?.full_name;
   const assessment = toAssessment(assessmentRow);
   const reviews = ((reviewRows ?? []) as unknown as Review[]).sort((x, y) => (x.reviewing_offices?.office_name ?? "").localeCompare(y.reviewing_offices?.office_name ?? ""));
   const done = reviews.filter((r) => r.result !== "pending").length;
@@ -111,6 +115,18 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
           <AssessmentTable assessment={assessment} />
         </section>
       ) : null}
+      {assessment && app.status === "for_payment" && !payment ? <PaymentForm applicationId={app.id} total={assessment.total} today={today} /> : null}
+      {payment ? (
+        <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
+          <h2 className="text-[19px] font-semibold">Payment recorded</h2>
+          <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">OR number</dt><dd className="tabular font-medium">{payment.or_number}</dd></div>
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Amount</dt><dd className="tabular font-medium">{peso(Number(payment.amount_paid))}</dd></div>
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Paid on</dt><dd className="font-medium">{formatDate(payment.payment_date)} at {payment.payment_channel}</dd></div>
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Recorded by</dt><dd className="font-medium">{recorder ?? "BPLO admin"}</dd></div>
+          </dl>
+        </section>
+      ) : null}
       {app.status === "submitted" ? <StartReview applicationId={app.id} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -122,8 +138,8 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
             ["Address", `${b.address}, Brgy. ${b.barangay}`], ["TIN", b.tin || "Not given"],
             ["DTI / SEC / CDA no.", b.dti_sec_number || "Not given"], ["Employees", b.number_of_employees?.toString() ?? "Not given"],
             app.application_type === "renewal"
-              ? ["Gross sales declared", peso(app.gross_sales_declared)]
-              : ["Capital investment", peso(b.capital_investment)],
+              ? ["Gross sales declared", pesoOrNone(app.gross_sales_declared)]
+              : ["Capital investment", pesoOrNone(b.capital_investment)],
           ]} />
         </section>
         <section className="flex flex-col gap-4 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
