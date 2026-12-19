@@ -42,7 +42,7 @@ Then run `supabase/seed.sql` in the SQL editor.
 
 **Option B, SQL editor**
 
-In the Supabase dashboard, open **SQL Editor** and run every migration file in order (0001, 0002 and so on), then `supabase/seed.sql`.
+In the Supabase dashboard, open **SQL Editor** and run every migration file in order (0001 to 0018), then `supabase/seed.sql`.
 
 ## Roles
 

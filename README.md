@@ -5,11 +5,33 @@ University of Cabuyao, College of Computing Studies, CSP109 Software Engineering
 
 PermitKo lets business owners apply for new business permits and renewals online, upload requirements, view computed fees and track their application status. BPLO admins and reviewing offices (Zoning, Fire, Sanitary/Health, Barangay) evaluate applications, BPLO admins record payments and manage the system settings, and the system generates the receipt and a printable permit with a reference number.
 
+**Live demo:** https://permitko.vercel.app
+
+## What it does
+
+- **Business owners** register, add their businesses, apply for a new permit or a renewal with the right requirements checklist, upload documents, follow the status and history, get notifications (in the app and by email), see the assessed fees, and print their receipt and permit.
+- **The BPLO admin** checks documents, forwards applications to the reviewing offices, approves or returns them with remarks, records payments, releases permits, searches business records, runs reports with PDF export, and manages user accounts, required documents, fee and tax rates, reviewing offices and the activity log.
+- **Reviewing offices** (Zoning, Fire (BFP), Sanitary / Health, Barangay, or any the BPLO adds) record their inspection results.
+
+The business rules (status order, who may do what, fee computation, payment amounts, permit numbers) are enforced in the database, so they hold for every screen.
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [User guide](docs/user-guide.md) | How to use PermitKo, for each kind of user |
+| [Deployment](docs/deployment.md) | Putting PermitKo online with Supabase and Vercel |
+| [Database](docs/database.md) | Migrations, roles and the rules the database enforces |
+| [Testing](docs/testing.md) | Every use case and the tests that cover it (248 checks) |
+| [Sprint plan](docs/sprint-plan.md) | The five sprints and their issues |
+| [Contributing](CONTRIBUTING.md) | Branches, commits and pull requests |
+
 ## Tech stack
 
 - **Next.js 16** (App Router, TypeScript, Tailwind CSS) for the web app
 - **Supabase** for the PostgreSQL database, login, roles and document storage
-- **Vercel** for hosting
+- **Vercel** for hosting, deployed from the `dev` branch ([deployment guide](docs/deployment.md))
+- **Playwright** for the end-to-end tests ([tests/e2e](tests/e2e/README.md))
 
 ## Getting started
 
@@ -21,7 +43,7 @@ PermitKo lets business owners apply for new business permits and renewals online
    ```
 
 3. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key (Supabase dashboard > Project Settings > API). Never commit `.env.local`.
-4. Set up the database: follow [docs/database.md](docs/database.md) to run the migrations and seed data, and to make your first BPLO admin.
+4. Set up the database: follow [docs/database.md](docs/database.md) to run the migrations (0001 to 0018) and seed data, and to make your first BPLO admin.
 5. In the Supabase dashboard, open **Authentication > URL Configuration**. Set **Site URL** to `http://localhost:3000` (your Vercel address once deployed) and add `http://localhost:3000/auth/confirm` to **Redirect URLs**, so the email confirmation link opens PermitKo.
 6. Start the app and open http://localhost:3000:
 
@@ -83,6 +105,10 @@ PermitKo has three kinds of users. BPLO staff and the administrator are one role
 ## Status lifecycle
 
 DRAFT, SUBMITTED, UNDER_DOCUMENT_REVIEW, FOR_OFFICE_REVIEW, RETURNED, APPROVED, FOR_PAYMENT, PAID, RELEASED
+
+## Project status
+
+All five sprints are done (December 9 to 18, 2026). Every module above is built and tested; see [docs/testing.md](docs/testing.md). The wireframes (PK-07) are in Figma.
 
 ## Use of AI assistance
 
