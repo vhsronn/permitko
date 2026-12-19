@@ -173,3 +173,17 @@ export async function recordPayment(_prev: PaymentState, form: FormData): Promis
   revalidatePath("/admin/payments");
   return {};
 }
+
+// PK-25: generate and release the permit of a paid application.
+// PAID > RELEASED.
+export async function releasePermit(_prev: ReviewState, form: FormData): Promise<ReviewState> {
+  const id = field(form, "application_id");
+  const supabase = await adminClient();
+  if (!supabase) return { error: "Only a BPLO admin can release permits." };
+  const { error } = await supabase.rpc("release_permit", { app: id });
+  if (error) return { error: dbError(error, "The permit could not be released. Try again.") };
+  await emailNotifications(supabase, id);
+  refresh(id);
+  revalidatePath("/admin/permits");
+  return { ok: true };
+}

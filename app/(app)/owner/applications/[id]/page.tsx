@@ -44,9 +44,10 @@ async function ApplicationContent({ params, searchParams }: {
     .eq("application_id", id)
     .order("changed_at", { ascending: false });
   const history = (historyData ?? []) as { id: number; old_status: string | null; new_status: string; remarks: string | null; changed_at: string }[];
-  const [{ data: assessmentRow }, { data: payment }] = await Promise.all([
+  const [{ data: assessmentRow }, { data: payment }, { data: permit }] = await Promise.all([
     supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", id).maybeSingle(),
     supabase.from("payments").select("or_number, amount_paid, payment_date, receipts(receipt_no)").eq("application_id", id).maybeSingle(),
+    supabase.from("permits").select("id, permit_no, reference_no, expiry_date").eq("application_id", id).maybeSingle(),
   ]);
   const receiptNo = (payment?.receipts as unknown as { receipt_no: string } | null)?.receipt_no;
   const assessment = toAssessment(assessmentRow);
@@ -83,6 +84,14 @@ async function ApplicationContent({ params, searchParams }: {
         </section>
       ) : null}
 
+      {permit ? (
+        <section className="flex flex-col gap-1 rounded-[var(--radius-ui)] border border-accent bg-surface p-5">
+          <h2 className="text-[19px] font-semibold">Your permit is released</h2>
+          <p className="text-[14px]">
+            Permit <span className="tabular font-semibold">{permit.permit_no}</span>, valid until {formatDate(permit.expiry_date)}. Reference number <span className="tabular">{permit.reference_no}</span>.
+          </p>
+        </section>
+      ) : null}
       {payment ? (
         <section className="flex flex-col gap-1 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
           <h2 className="text-[19px] font-semibold">Paid</h2>

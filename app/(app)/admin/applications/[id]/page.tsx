@@ -14,6 +14,7 @@ import { peso, toAssessment } from "@/lib/assessment";
 import { AssessPanel } from "./assess-panel";
 import { DecisionPanel } from "./decision-panel";
 import { PaymentForm } from "./payment-form";
+import { ReleasePanel } from "./release-panel";
 import { DocumentDecision } from "./document-decision";
 import { ForwardPanel } from "./forward-panel";
 import { StartReview } from "./start-review";
@@ -63,12 +64,13 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
   const accepted = uploaded.filter((c) => c.document!.status === "accepted").length;
   const rejected = uploaded.filter((c) => c.document!.status === "rejected").length;
   const checking = app.status === "under_document_review";
-  const [{ data: offices }, { data: blocker }, { data: reviewRows }, { data: assessmentRow }, { data: payment }] = await Promise.all([
+  const [{ data: offices }, { data: blocker }, { data: reviewRows }, { data: assessmentRow }, { data: payment }, { data: permit }] = await Promise.all([
     checking ? supabase.rpc("applicable_offices", { app: app.id }) : Promise.resolve({ data: null }),
     checking ? supabase.rpc("forwarding_blocker", { app: app.id }) : Promise.resolve({ data: null }),
     supabase.from("office_reviews").select("id, result, remarks, inspection_date, reviewed_at, reviewing_offices(office_name)").eq("application_id", app.id),
     supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", app.id).maybeSingle(),
     supabase.from("payments").select("or_number, amount_paid, payment_date, payment_channel, recorded_at, profiles(full_name), receipts(receipt_no)").eq("application_id", app.id).maybeSingle(),
+    supabase.from("permits").select("id, permit_no, reference_no, issue_date, expiry_date").eq("application_id", app.id).maybeSingle(),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
   const recorder = (payment?.profiles as unknown as { full_name: string | null } | null)?.full_name;
@@ -117,6 +119,18 @@ async function ReviewContent({ params }: { params: PageProps<"/admin/application
         </section>
       ) : null}
       {assessment && app.status === "for_payment" && !payment ? <PaymentForm applicationId={app.id} total={assessment.total} today={today} /> : null}
+      {app.status === "paid" ? <ReleasePanel applicationId={app.id} year={Number(today.slice(0, 4))} /> : null}
+      {permit ? (
+        <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-accent bg-surface p-5">
+          <h2 className="text-[19px] font-semibold">Permit released</h2>
+          <dl className="grid gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Permit number</dt><dd className="tabular font-medium">{permit.permit_no}</dd></div>
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Reference number</dt><dd className="tabular font-medium">{permit.reference_no}</dd></div>
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Issued</dt><dd className="font-medium">{formatDate(permit.issue_date)}</dd></div>
+            <div className="flex flex-col gap-0.5"><dt className="text-[12px] text-ink-soft">Valid until</dt><dd className="font-medium">{formatDate(permit.expiry_date)}</dd></div>
+          </dl>
+        </section>
+      ) : null}
       {payment ? (
         <section className="flex flex-col gap-3 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
           <h2 className="text-[19px] font-semibold">Payment recorded{receiptNo ? <span className="tabular font-normal text-ink-soft"> · Receipt {receiptNo}</span> : null}</h2>
