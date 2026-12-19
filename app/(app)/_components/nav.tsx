@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavItem = { label: string; href?: string; preview?: boolean; badge?: number };
+export type NavItem = { label: string; href?: string; badge?: number };
 export type NavGroup = { title?: string; items: NavItem[] };
 
 // Pages without an href are planned for a later sprint and shown as not yet available.
-// Pages marked preview open a screen with sample data that does not work yet.
 export function Nav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
   return (
@@ -34,7 +33,6 @@ export function Nav({ groups }: { groups: NavGroup[] }) {
               >
                 {item.label}
                 {item.badge ? <span className="tabular min-w-5 rounded-full bg-accent px-1.5 py-px text-center text-[11px] font-bold text-on-accent" aria-label={`${item.badge} unread`}>{item.badge}</span> : null}
-                {item.preview ? <span title="Preview: sample data, not working yet" className="size-2 shrink-0 rounded-full border border-dashed border-muted"><span className="sr-only">(preview)</span></span> : null}
               </Link>
             );
           })}
