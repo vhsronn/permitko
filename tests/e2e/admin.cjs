@@ -97,5 +97,27 @@ async function signIn(b, email, password = 'Permit2026') {
   log(asUser('maria@example.com', `update fee_rates set rate_value=0`) === '' && sql(`select count(*) from fee_rates where rate_value=0`) === '0', "an owner can't change fee rates");
   await ctx.close();
 
+  // ---------- PK-32: reports with date filters and PDF export ----------
+  ({ ctx, p } = await signIn(b, 'jose@example.com')); await p.waitForURL(/\/admin/);
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Reports' }).click(); await p.waitForURL('**/admin/reports');
+  const r = JSON.parse(sql(`select report_summary(date_trunc('month', now() at time zone 'Asia/Manila')::date, (now() at time zone 'Asia/Manila')::date)`));
+  log(r.collections.total === 22367.5 && r.collections.payments === 2, `collections this month: PHP ${r.collections.total} from ${r.collections.payments} payments`);
+  log(r.by_status.released === 2 && r.processing.released === 2 && r.processing.average_days !== null, `${r.received} applications received, 2 released, ${r.processing.average_days} days on average`);
+  log(r.by_type.some(t => t.name === 'Services' && t.released === 1) && r.by_barangay.length > 0, 'applications are counted by business type and barangay');
+  log(await seen(p.getByText('₱22,367.50')) && await seen(p.getByRole('heading', { name: 'By barangay' })), 'the Reports page shows the totals and tables');
+  const today = sql(`select (now() at time zone 'Asia/Manila')::date`);
+  await p.locator('#from').fill(today); await p.locator('#to').fill(today); await p.getByRole('button', { name: 'Show report' }).click(); await p.waitForURL(/from=/);
+  log(p.url().includes(`from=${today}`) && await seen(p.getByRole('link', { name: 'Export PDF' })), 'the date range filters the report');
+  const pdf = await p.request.get(`${BASE}/admin/reports/pdf?from=${today.slice(0, 8)}01&to=${today}`);
+  const body = await pdf.body();
+  log(pdf.status() === 200 && pdf.headers()['content-type'] === 'application/pdf' && body.subarray(0, 5).toString() === '%PDF-' && (pdf.headers()['content-disposition'] ?? '').includes('.pdf'), `Export PDF downloads a PDF file (${body.length} bytes)`);
+  await p.goto(`${BASE}/admin/reports?from=${today}&to=2020-01-01`);
+  log(await seen(p.getByText('The start date must be on or before the end date.')), 'a backwards date range is refused');
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'maria@example.com')); await p.waitForURL(/\/owner/);
+  log((await p.request.get(`${BASE}/admin/reports/pdf`)).headers()['content-type'] !== 'application/pdf', "an owner can't download reports");
+  log(asUser('maria@example.com', `select report_summary(current_date - 30, current_date)`).includes('Only a BPLO admin'), "an owner can't read report data");
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

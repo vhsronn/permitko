@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import {
   DataTable, FakeButton, FakeForm, FakeInput, FakeSelect,
-  Stats, Tag, Two, peso,
+  Tag, Two,
 } from "./kit";
 import { APPS, PERMITS } from "./sample";
 
@@ -40,31 +40,6 @@ const admin: Record<string, Screen> = {
             ...PERMITS.filter((p) => p.active).map((p) => [<Two key="b" main={p.business} sub={`Brgy. ${p.barangay}`} />, p.type, p.owner, <span key="n" className="tabular whitespace-nowrap">{p.no}</span>, <Tag key="s" tone="ok">Permit active</Tag>]),
             ...APPS.filter((a) => a.status === "for_payment").map((a) => [<Two key="b" main={a.business} sub={`Brgy. ${a.barangay}`} />, a.type, a.owner, "Not yet released", <Tag key="s" tone="warn">For payment</Tag>]),
           ]}
-        />
-      </>
-    ),
-  },
-  reports: {
-    title: "Reports",
-    subtitle: "Applications, permits and collections for a date range.",
-    plannedFor: "Sprint 5 (PK-32)",
-    actions: <FakeButton>Export PDF</FakeButton>,
-    body: () => (
-      <>
-        <FakeForm>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FakeInput label="From" type="date" value="2026-12-01" />
-            <FakeInput label="To" type="date" value="2026-12-14" />
-            <FakeSelect label="Group by" value="Business type" options={["Business type", "Barangay"]} />
-          </div>
-        </FakeForm>
-        <Stats items={[["Applications received", "42"], ["Permits released", "31"], ["Collections", peso(512480)], ["Average days to release", "3.4"]]} />
-        <DataTable
-          head={["Business type", "Applications", "Permits released", "Collections"]} align={["left", "right", "right", "right"]}
-          rows={[
-            ["Retail", "17", "13", peso(214300)], ["Services", "11", "8", peso(98760)], ["Food", "8", "6", peso(87420)],
-            ["Wholesale", "4", "3", peso(84500)], ["Manufacturing", "2", "1", peso(27500)],
-          ].map((r) => r.map((c, i) => (i ? <span key={i} className="tabular whitespace-nowrap">{c}</span> : c)))}
         />
       </>
     ),
