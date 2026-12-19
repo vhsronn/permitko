@@ -60,21 +60,6 @@ const office: Record<string, Screen> = {};
 // ---------- BPLO admin ----------
 
 const admin: Record<string, Screen> = {
-  "released-permits": {
-    title: "Released permits",
-    subtitle: "Every permit the BPLO has released, newest first.",
-    plannedFor: "Sprint 4 (PK-25, PK-26)",
-    actions: <FakeButton kind="secondary">Print list</FakeButton>,
-    body: () => (
-      <DataTable
-        head={["Permit no.", "Business", "Owner", "Released", "Valid until", "Status"]}
-        rows={PERMITS.map((p) => [
-          <span key="n" className="tabular whitespace-nowrap font-semibold">{p.no}</span>, <Two key="b" main={p.business} sub={`Brgy. ${p.barangay}`} />, p.owner, p.released, p.valid,
-          p.active ? <Tag key="s" tone="ok">Active</Tag> : <Tag key="s">Expired</Tag>,
-        ])}
-      />
-    ),
-  },
   "business-records": {
     title: "Business records",
     subtitle: "Every registered business in Cabuyao and its permit status.",

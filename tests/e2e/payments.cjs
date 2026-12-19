@@ -113,5 +113,31 @@ const total = id => sql(`select total_amount from assessments where application_
   log(await seen(p.getByText(`Receipt ${receiptOf(printing)}`, { exact: false })), 'the owner Payments page lists the paid applications with their receipts');
   await ctx.close();
 
+  // ---------- PK-25: permit generation and release ----------
+  const permitOf = id => sql(`select permit_no||' '||reference_no||' '||issue_date||' '||expiry_date||' '||status from permits where application_id='${id}'`);
+  log(asUser('jose@example.com', `select release_permit('${hardware}')`).includes('only after the fees are paid'), 'a permit is released only after payment');
+  log(asUser('maria@example.com', `select release_permit('${printing}')`).includes('Only a BPLO admin'), "an owner can't release a permit");
+  log(asUser('jose@example.com', `update applications set status='released' where id='${printing}'`).includes('Release the permit'), 'the database refuses Released without a permit');
+  ({ ctx, p } = await signIn(b, 'jose@example.com'));
+  await p.goto(`${BASE}/admin/applications/${printing}`);
+  await p.getByRole('button', { name: 'Release permit' }).click();
+  await p.getByRole('heading', { name: 'Permit released' }).waitFor();
+  const today = sql(`select (now() at time zone 'Asia/Manila')::date`);
+  log(new RegExp(`^BP-${year}-\\d{5} REF-${year}-[0-9A-F]{8} ${today} ${year}-12-31 active$`).test(permitOf(printing)), `the permit gets unique numbers and is valid until Dec 31: ${permitOf(printing)}`);
+  log(sql(`select status from applications where id='${printing}'`) === 'released', 'the application is now Released');
+  log(sql(`select message from notifications where application_id='${printing}' order by id desc limit 1`).includes('permit') , 'the owner is told the permit is ready');
+  log(asUser('jose@example.com', `update permits set expiry_date='2030-12-31' where application_id='${printing}'`).includes('cannot be changed'), "a released permit's numbers and dates cannot be changed");
+  await p.goto(`${BASE}/admin/applications/${renewal}`);
+  await p.getByRole('button', { name: 'Release permit' }).click(); await p.getByRole('heading', { name: 'Permit released' }).waitFor();
+  log(sql(`select status from permits where permit_no='BP-2026-00122'`) === 'expired', "releasing a renewal expires the business's previous permit");
+  log(permitOf(renewal).split(' ')[0] !== permitOf(printing).split(' ')[0], 'each permit has its own number');
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Released permits' }).click(); await p.waitForURL('**/admin/permits');
+  log(await seen(p.getByRole('link', { name: permitOf(printing).split(' ')[0] })) && await seen(p.getByText('Expired', { exact: true })), 'the Released permits page lists them, active and expired');
+  await ctx.close();
+  ({ ctx, p } = await signIn(b, 'maria@example.com'));
+  await p.goto(`${BASE}/owner/applications/${printing}`);
+  log(await seen(p.getByRole('heading', { name: 'Your permit is released' })) && await seen(p.getByText(permitOf(printing).split(' ')[0])), 'the owner sees the released permit');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });
