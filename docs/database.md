@@ -19,6 +19,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0011_inactive_requirements.sql` | Fix: documents of turned-off requirements no longer block forwarding or resubmission |
 | `supabase/migrations/0012_fee_assessment.sql` | Fee and tax assessment from the fee rates, done when an application is approved |
 | `supabase/migrations/0013_payment_recording.sql` | Payment recording: only For payment, the amount must equal the assessed total, no future dates, payments are final |
+| `supabase/migrations/0014_receipts.sql` | A receipt (RCPT-2026-00001) for every payment, and the change to Paid |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -76,6 +77,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - Office staff record Approved or Returned with the inspection date (not in the future) for their own office only, and only while the application is with the offices. Returning needs remarks.
 - Fees are assessed only after approval, from the active fee rates of the current year that cover the business type. Fixed fees are the rate's amount. Business tax is a percent of the declared capital (new) or last year's gross sales (renewal). A percent-of-fees rate is taken of all the other fees. Minimum and maximum amounts are applied, and amounts are rounded to the centavo. Assessing moves the application to For payment.
 - A payment is recorded only for an application that is For payment. The amount must equal the assessed total, the OR number is required and unique, and the payment date cannot be in the future. One payment per application, and a recorded payment cannot be changed or removed.
+- Recording a payment issues a receipt with a unique number (RCPT-2026-00001) and moves the application to Paid, in the same step. Receipts are made only by the system and never changed.
 - The BPLO approves an application only when every reviewing office approved it. If any office returned it, the BPLO returns it to the owner with remarks instead.
 - Every status change is written to the status history and sends the owner a notification. When an email server is set up, the app also emails each notification once.
 - Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.

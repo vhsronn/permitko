@@ -6,7 +6,7 @@ import { AssessmentTable } from "@/components/assessment-table";
 import { Alert } from "@/components/ui/alert";
 import { StatusChip } from "@/components/ui/status-chip";
 import { EDITABLE, getChecklist } from "@/lib/applications";
-import { toAssessment } from "@/lib/assessment";
+import { peso, toAssessment } from "@/lib/assessment";
 import { getCurrentProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, statusLabel } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +44,11 @@ async function ApplicationContent({ params, searchParams }: {
     .eq("application_id", id)
     .order("changed_at", { ascending: false });
   const history = (historyData ?? []) as { id: number; old_status: string | null; new_status: string; remarks: string | null; changed_at: string }[];
-  const { data: assessmentRow } = await supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", id).maybeSingle();
+  const [{ data: assessmentRow }, { data: payment }] = await Promise.all([
+    supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", id).maybeSingle(),
+    supabase.from("payments").select("or_number, amount_paid, payment_date, receipts(receipt_no)").eq("application_id", id).maybeSingle(),
+  ]);
+  const receiptNo = (payment?.receipts as unknown as { receipt_no: string } | null)?.receipt_no;
   const assessment = toAssessment(assessmentRow);
   const editable = EDITABLE.includes(app.status);
   const missing = checklist.filter((c) => c.required && !c.document).length;
@@ -76,6 +80,17 @@ async function ApplicationContent({ params, searchParams }: {
           </div>
           <AssessmentTable assessment={assessment} />
           <HowToPay applicationNo={app.application_no!} />
+        </section>
+      ) : null}
+
+      {payment ? (
+        <section className="flex flex-col gap-1 rounded-[var(--radius-ui)] border border-line bg-surface p-5">
+          <h2 className="text-[19px] font-semibold">Paid</h2>
+          <p className="text-[14px]">
+            {peso(Number(payment.amount_paid))} paid on {formatDate(payment.payment_date)}, official receipt <span className="tabular font-semibold">{payment.or_number}</span>
+            {receiptNo ? <>. PermitKo receipt <span className="tabular font-semibold">{receiptNo}</span></> : null}.
+          </p>
+          {app.status === "paid" ? <p className="text-[13px] text-ink-soft">The BPLO releases your permit next. You get a notification when it is ready.</p> : null}
         </section>
       ) : null}
 
