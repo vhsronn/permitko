@@ -21,6 +21,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0013_payment_recording.sql` | Payment recording: only For payment, the amount must equal the assessed total, no future dates, payments are final |
 | `supabase/migrations/0014_receipts.sql` | A receipt (RCPT-2026-00001) for every payment, and the change to Paid |
 | `supabase/migrations/0015_permit_release.sql` | Permit release: unique permit and reference numbers, valid until December 31, older permits expire |
+| `supabase/migrations/0016_user_management.sql` | User accounts: the admin's account list with emails, and safety rules for role changes |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -84,6 +85,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - Every status change is written to the status history and sends the owner a notification. When an email server is set up, the app also emails each notification once.
 - Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.
 - Changes to fees, requirements, offices, payments, permits and user roles are written to the audit log.
+- A BPLO admin cannot remove their own admin access or deactivate their own account, office staff must have an office, and a deactivated account cannot sign in.
 
 ## Who sees what
 
