@@ -108,6 +108,23 @@ export async function approveApplication(_prev: ReviewState, form: FormData): Pr
     .eq("id", id).eq("status", "for_office_review").select("id");
   if (error) return { error: dbError(error, "The application could not be approved. Try again.") };
   if (!data?.length) return { error: "This application can no longer be approved. The page shows its current status." };
+  // PK-21: approving assesses the fees right away. If that fails (for example,
+  // no fee rates for this year), the application stays approved and the page
+  // offers to assess again.
+  const { error: assessError } = await supabase.rpc("compute_assessment", { app: id });
+  await emailNotifications(supabase, id);
+  refresh(id);
+  if (assessError) return { error: `Approved, but the fees could not be assessed: ${dbError(assessError, "try again.")}` };
+  return { ok: true };
+}
+
+// PK-21: compute the fees from this year's fee rates. APPROVED > FOR_PAYMENT.
+export async function assessFees(_prev: ReviewState, form: FormData): Promise<ReviewState> {
+  const id = field(form, "application_id");
+  const supabase = await adminClient();
+  if (!supabase) return { error: "Only a BPLO admin can assess fees." };
+  const { error } = await supabase.rpc("compute_assessment", { app: id });
+  if (error) return { error: dbError(error, "The fees could not be assessed. Try again.") };
   await emailNotifications(supabase, id);
   refresh(id);
   return { ok: true };

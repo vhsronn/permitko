@@ -17,6 +17,7 @@ The PermitKo database lives in Supabase (PostgreSQL). The schema follows the Cla
 | `supabase/migrations/0009_resubmission.sql` | Resubmitting a returned application only after every rejected document is replaced |
 | `supabase/migrations/0010_notification_email.sql` | Email copies of notifications: records when each one was emailed |
 | `supabase/migrations/0011_inactive_requirements.sql` | Fix: documents of turned-off requirements no longer block forwarding or resubmission |
+| `supabase/migrations/0012_fee_assessment.sql` | Fee and tax assessment from the fee rates, done when an application is approved |
 | `supabase/seed.sql` | Reviewing offices, requirements and 2026 fee rates. Safe to run more than once |
 
 Never edit a migration that has already been applied. Add a new numbered file instead.
@@ -72,6 +73,7 @@ where id = (select id from auth.users where email = 'inspector@example.com');
 - Documents are accepted or rejected only while the application is under document review, and a rejection needs remarks.
 - An application is forwarded only when every document is accepted. It goes to every active reviewing office that covers its business type (an office with no business types covers all). On a resubmission, offices that returned it review it again.
 - Office staff record Approved or Returned with the inspection date (not in the future) for their own office only, and only while the application is with the offices. Returning needs remarks.
+- Fees are assessed only after approval, from the active fee rates of the current year that cover the business type. Fixed fees are the rate's amount. Business tax is a percent of the declared capital (new) or last year's gross sales (renewal). A percent-of-fees rate is taken of all the other fees. Minimum and maximum amounts are applied, and amounts are rounded to the centavo. Assessing moves the application to For payment.
 - The BPLO approves an application only when every reviewing office approved it. If any office returned it, the BPLO returns it to the owner with remarks instead.
 - Every status change is written to the status history and sends the owner a notification. When an email server is set up, the app also emails each notification once.
 - Owners cannot set the application number, accept their own documents, or change their role. Office staff can only record results for their own office.
