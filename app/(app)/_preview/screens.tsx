@@ -1,58 +1,17 @@
 import type { ReactNode } from "react";
-import { StatusChip } from "@/components/ui/status-chip";
 import { LogoMark } from "@/components/logo";
 import {
   DataTable, FakeButton, FakeForm, FakeInput, FakeSelect,
-  KeyValues, Panel, Stats, Tag, Two, peso,
+  Panel, Stats, Tag, Two, peso,
 } from "./kit";
-import { APPS, FEES, FEE_TOTAL, PERMITS } from "./sample";
+import { APPS, FEE_TOTAL, PERMITS } from "./sample";
 
 export type Area = "owner" | "admin" | "office";
 export type Screen = { title: string; subtitle: string; plannedFor: string; actions?: ReactNode; body: () => ReactNode };
 
-const totalRow = (label: string, amount: number) => [
-  <span key="l" className="font-semibold">{label}</span>, "", <span key="a" className="tabular whitespace-nowrap font-display text-[19px] font-semibold">{peso(amount)}</span>,
-];
-
 // ---------- Business owner ----------
 
 const owner: Record<string, Screen> = {
-  payments: {
-    title: "Fees and payment",
-    subtitle: "What you need to pay before your permit is released.",
-    plannedFor: "Sprint 4 (PK-21, PK-22, PK-23)",
-    actions: <FakeButton>Download order of payment</FakeButton>,
-    body: () => (
-      <>
-        <Panel title="Assessment for BPLO-2026-00012" aside={<StatusChip status="for_payment" />}>
-          <KeyValues items={[
-            ["Business", "Nena's Sari-Sari Store"], ["Application", "Renewal, 2026"],
-            ["Declared gross sales (2025)", peso(850000)], ["Assessed on", "Dec 12, 2026"],
-          ]} />
-          <DataTable
-            head={["Fee", "Basis", "Amount"]} align={["left", "left", "right"]}
-            rows={[...FEES.map((f) => [f.name, <span key="b" className="text-ink-soft">{f.basis}</span>, <span key="a" className="tabular whitespace-nowrap">{peso(f.amount)}</span>]), totalRow("Total to pay", FEE_TOTAL)]}
-          />
-        </Panel>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Panel title="How to pay">
-            <ol className="flex list-decimal flex-col gap-2 pl-5 text-[14px]">
-              <li>Download the order of payment, or note the application number.</li>
-              <li>Pay at the City Treasurer&apos;s Office, Cabuyao City Hall, in cash or by manager&apos;s check.</li>
-              <li>The BPLO records your official receipt. Your receipt and permit appear here, usually the same day.</li>
-            </ol>
-          </Panel>
-          <Panel title="Payment history">
-            <DataTable
-              head={["Official receipt", "Paid on", "Amount"]} align={["left", "left", "right"]}
-              rows={[["OR 2025-04418", "Jan 14, 2025", <span key="a" className="tabular whitespace-nowrap">{peso(11980)}</span>]]}
-            />
-            <div><FakeButton kind="secondary">View receipt</FakeButton></div>
-          </Panel>
-        </div>
-      </>
-    ),
-  },
   permits: {
     title: "Permits",
     subtitle: "Your released business permits. Print one to display at your place of business.",

@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AssessmentTable } from "@/components/assessment-table";
 import { Alert } from "@/components/ui/alert";
 import { StatusChip } from "@/components/ui/status-chip";
 import { EDITABLE, getChecklist } from "@/lib/applications";
+import { toAssessment } from "@/lib/assessment";
 import { getCurrentProfile } from "@/lib/auth";
 import { formatDate, formatDateTime, statusLabel } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeading } from "../../../_components/page-heading";
 import { PageLoading } from "../../../_components/page-loading";
 import { removeDocument } from "../actions";
+import { HowToPay } from "../../payments/how-to-pay";
 import { GrossSalesForm } from "./gross-sales-form";
 import { SubmitForm } from "./submit-form";
 import { UploadControl } from "./upload-control";
@@ -41,6 +44,8 @@ async function ApplicationContent({ params, searchParams }: {
     .eq("application_id", id)
     .order("changed_at", { ascending: false });
   const history = (historyData ?? []) as { id: number; old_status: string | null; new_status: string; remarks: string | null; changed_at: string }[];
+  const { data: assessmentRow } = await supabase.from("assessments").select("breakdown, total_amount, computed_at").eq("application_id", id).maybeSingle();
+  const assessment = toAssessment(assessmentRow);
   const editable = EDITABLE.includes(app.status);
   const missing = checklist.filter((c) => c.required && !c.document).length;
   const rejected = checklist.filter((c) => c.document?.status === "rejected").length;
@@ -61,6 +66,17 @@ async function ApplicationContent({ params, searchParams }: {
       {sp.existing ? <Alert tone="info" title="This business already has an open application.">Continue this one. A business can have one open application at a time.</Alert> : null}
       {app.status === "returned" ? (
         <Alert tone="bad" title="Returned to you">{app.remarks} Fix it below, then resubmit. Your application keeps the same number.</Alert>
+      ) : null}
+
+      {assessment && app.status === "for_payment" ? (
+        <section className="flex flex-col gap-4 rounded-[var(--radius-ui)] border border-accent bg-surface p-5">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[19px] font-semibold">Approved. Your fees are ready to pay.</h2>
+            <p className="text-[13px] text-ink-soft">Your permit is released once the BPLO records your payment.</p>
+          </div>
+          <AssessmentTable assessment={assessment} />
+          <HowToPay applicationNo={app.application_no!} />
+        </section>
       ) : null}
 
       <section className="grid gap-4 rounded-[var(--radius-ui)] border border-line bg-surface p-5 sm:grid-cols-2">

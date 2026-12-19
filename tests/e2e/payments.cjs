@@ -53,5 +53,17 @@ const total = id => sql(`select total_amount from assessments where application_
   log(sql(`select message from notifications where application_id='${hardware}' order by id desc limit 1`).includes('fees are ready to pay'), 'the owner is told the fees are ready to pay');
   await ctx.close();
 
+  // ---------- PK-22: assessed fees view ----------
+  const printingNo = sql(`select application_no from applications where id='${printing}'`);
+  ({ ctx, p } = await signIn(b, 'maria@example.com'));
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Payments' }).click(); await p.waitForURL('**/owner/payments');
+  log(await seen(p.getByText('₱5,692.50')) && await seen(p.getByText('₱16,675.00')), 'the owner sees the total of each application to pay');
+  log(await seen(p.getByText(/0\.70% of declared capital/)) && await seen(p.getByText(/1\.00% of last year's gross sales/)), 'the owner sees how each fee was computed');
+  log(await seen(p.getByText(`give the application number ${printingNo}`, { exact: false })), 'the owner is told how to pay, with the application number');
+  log(!(await p.getByText('₱3,450.00').count()), "an owner doesn't see another owner's fees");
+  await p.goto(`${BASE}/owner/applications/${printing}`);
+  log(await seen(p.getByRole('heading', { name: 'Approved. Your fees are ready to pay.' })) && await seen(p.getByText('Total to pay')), 'the application page shows the fees to pay');
+  await ctx.close();
+
   await b.close();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });
