@@ -2,7 +2,7 @@
 
 PK-33. Every use case of PermitKo is tested end to end in a real browser (Playwright) against a local Supabase, by the suites in `tests/e2e`. How to run them: [tests/e2e/README.md](../tests/e2e/README.md).
 
-**Last full run: December 19, 2026. 248 checks, 248 passed.**
+**Last full run: December 20, 2026, on the release candidate. 248 checks, 248 passed.**
 
 | Suite | What it covers | Checks |
 |---|---|---|

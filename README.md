@@ -22,6 +22,7 @@ The business rules (status order, who may do what, fee computation, payment amou
 | [User guide](docs/user-guide.md) | How to use PermitKo, for each kind of user |
 | [Deployment](docs/deployment.md) | Putting PermitKo online with Supabase and Vercel |
 | [Database](docs/database.md) | Migrations, roles and the rules the database enforces |
+| [Wireframes](docs/wireframes.md) | The screen designs from Figma, light and dark |
 | [Testing](docs/testing.md) | Every use case and the tests that cover it (248 checks) |
 | [Sprint plan](docs/sprint-plan.md) | The five sprints and their issues |
 | [Contributing](CONTRIBUTING.md) | Branches, commits and pull requests |
@@ -108,7 +109,7 @@ DRAFT, SUBMITTED, UNDER_DOCUMENT_REVIEW, FOR_OFFICE_REVIEW, RETURNED, APPROVED, 
 
 ## Project status
 
-All five sprints are done (December 9 to 18, 2026). Every module above is built and tested; see [docs/testing.md](docs/testing.md). The wireframes (PK-07) are in Figma.
+All five sprints are done (December 9 to 18, 2026). Every module above is built and tested; see [docs/testing.md](docs/testing.md). The wireframes (PK-07) are in [docs/wireframes.md](docs/wireframes.md) and in Figma.
 
 ## Use of AI assistance
 
