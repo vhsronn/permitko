@@ -20,7 +20,7 @@ Dec 09 to Dec 10, 2026
 - [x] PK-04: Database migrations and seed data
 - [x] PK-05: Account registration with email verification
 - [x] PK-06: Login, logout, and role-based access
-- [ ] PK-07: Wireframes for core screens
+- [x] PK-07: Wireframes for core screens
 
 ## Sprint 2: Business profiles and online application
 
